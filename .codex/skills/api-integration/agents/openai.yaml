@@ -1,0 +1,10 @@
+interface:
+  display_name: "API Integration"
+  short_description: "Verify API/UI integration with DevTools"
+  default_prompt: "Use $api-integration to start backend and frontend apps, verify API integration with Chrome DevTools MCP, then stop all local dev servers."
+
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "chrome-devtools"
+      description: "Chrome DevTools MCP for inspecting browser console, network requests, and UI/API integration behavior."
