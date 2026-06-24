@@ -7,12 +7,16 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
-import { Category, CategoryType } from './category.entity';
+import {
+  normalizePagination,
+  paginated,
+  PaginationQuery,
+} from '../common/pagination';
+import { Category } from './category.entity';
 
 export type CategoryInput = {
   name: string;
   slug?: string;
-  type: CategoryType;
   isActive?: boolean;
 };
 
@@ -20,7 +24,6 @@ type PublicCategory = {
   id: string;
   slug: string;
   name: string;
-  type: CategoryType;
 };
 
 @Injectable()
@@ -30,13 +33,26 @@ export class CategoriesService {
     private readonly categoryRepository: Repository<Category>,
   ) {}
 
-  findAll() {
-    return this.categoryRepository.find({
-      order: {
-        type: 'ASC',
-        name: 'ASC',
-      },
-    });
+  async findAll(query: PaginationQuery = {}) {
+    const { page, limit, search, skip } = normalizePagination(query);
+    const builder = this.categoryRepository
+      .createQueryBuilder('category')
+      .orderBy('category.name', 'ASC')
+      .skip(skip)
+      .take(limit);
+
+    if (search) {
+      builder.where(
+        '(category.name ILIKE :search OR category.slug ILIKE :search)',
+        {
+          search: `%${search}%`,
+        },
+      );
+    }
+
+    const [items, total] = await builder.getManyAndCount();
+
+    return paginated(items, total, page, limit);
   }
 
   async findPublicAll() {
@@ -45,7 +61,6 @@ export class CategoriesService {
         isActive: true,
       },
       order: {
-        type: 'ASC',
         name: 'ASC',
       },
     });
@@ -66,15 +81,12 @@ export class CategoriesService {
   }
 
   async create(input: CategoryInput) {
-    this.validateType(input.type);
-
     const slug = this.toSlug(input.slug || input.name);
     await this.ensureSlugAvailable(slug);
 
     const category = this.categoryRepository.create({
       name: input.name,
       slug,
-      type: input.type,
       isActive: input.isActive ?? true,
     });
 
@@ -83,11 +95,6 @@ export class CategoriesService {
 
   async update(id: string, input: Partial<CategoryInput>) {
     const category = await this.findOne(id);
-
-    if (input.type) {
-      this.validateType(input.type);
-      category.type = input.type;
-    }
 
     if (input.name !== undefined) {
       category.name = input.name;
@@ -126,12 +133,6 @@ export class CategoriesService {
     }
   }
 
-  private validateType(type: CategoryType) {
-    if (!Object.values(CategoryType).includes(type)) {
-      throw new BadRequestException('Invalid category type');
-    }
-  }
-
   private toSlug(value: string) {
     const slug = value
       .trim()
@@ -151,7 +152,6 @@ export class CategoriesService {
       id: category.id,
       slug: category.slug,
       name: category.name,
-      type: category.type,
     };
   }
 }

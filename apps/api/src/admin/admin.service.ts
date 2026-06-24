@@ -5,6 +5,7 @@ import {
   CategoriesService,
   CategoryInput,
 } from '../categories/categories.service';
+import type { PaginationQuery } from '../common/pagination';
 import {
   CreateOrderInput,
   OrdersService,
@@ -28,8 +29,12 @@ export class AdminService {
     };
   }
 
-  listCategories() {
-    return this.categoriesService.findAll();
+  listCategories(query: PaginationQuery) {
+    return this.categoriesService.findAll(query);
+  }
+
+  getCategory(id: string) {
+    return this.categoriesService.findOne(id);
   }
 
   createCategory(input: CategoryInput) {
@@ -44,8 +49,12 @@ export class AdminService {
     return this.categoriesService.remove(id);
   }
 
-  listBanners() {
-    return this.bannersService.findAll();
+  listBanners(query: PaginationQuery) {
+    return this.bannersService.findAll(query);
+  }
+
+  getBanner(id: string) {
+    return this.bannersService.findOne(id);
   }
 
   createBanner(input: BannerInput) {
@@ -60,8 +69,12 @@ export class AdminService {
     return this.bannersService.remove(id);
   }
 
-  listProducts() {
-    return this.productsService.findAll();
+  listProducts(query: PaginationQuery) {
+    return this.productsService.findAll(query);
+  }
+
+  getProduct(id: string) {
+    return this.productsService.findOne(id);
   }
 
   createProduct(input: ProductInput) {
@@ -76,8 +89,12 @@ export class AdminService {
     return this.productsService.remove(id);
   }
 
-  listOrders() {
-    return this.ordersService.findAll();
+  listOrders(query: PaginationQuery) {
+    return this.ordersService.findAll(query);
+  }
+
+  getOrder(id: string) {
+    return this.ordersService.findOne(id);
   }
 
   createOrder(input: CreateOrderInput) {

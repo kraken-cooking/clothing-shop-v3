@@ -8,6 +8,11 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 
 import { Category } from '../categories/category.entity';
+import {
+  normalizePagination,
+  paginated,
+  PaginationQuery,
+} from '../common/pagination';
 import { Product } from './product.entity';
 
 export type ProductInput = {
@@ -28,7 +33,6 @@ type PublicCategory = {
   id: string;
   slug: string;
   name: string;
-  type: string;
 };
 
 type PublicProduct = {
@@ -52,15 +56,27 @@ export class ProductsService {
     private readonly categoryRepository: Repository<Category>,
   ) {}
 
-  findAll() {
-    return this.productRepository.find({
-      relations: {
-        categories: true,
-      },
-      order: {
-        createdAt: 'DESC',
-      },
-    });
+  async findAll(query: PaginationQuery = {}) {
+    const { page, limit, search, skip } = normalizePagination(query);
+    const builder = this.productRepository
+      .createQueryBuilder('product')
+      .leftJoinAndSelect('product.categories', 'category')
+      .orderBy('product.createdAt', 'DESC')
+      .skip(skip)
+      .take(limit);
+
+    if (search) {
+      builder.where(
+        '(product.title ILIKE :search OR product.id ILIKE :search OR product.sku ILIKE :search)',
+        {
+          search: `%${search}%`,
+        },
+      );
+    }
+
+    const [items, total] = await builder.getManyAndCount();
+
+    return paginated(items, total, page, limit);
   }
 
   async findPublicAll() {
@@ -251,7 +267,6 @@ export class ProductsService {
           id: category.id,
           slug: category.slug,
           name: category.name,
-          type: category.type,
         })),
       images: product.images,
       description: product.description,

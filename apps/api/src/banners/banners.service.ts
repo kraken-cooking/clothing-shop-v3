@@ -7,6 +7,11 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
 import { Category } from '../categories/category.entity';
+import {
+  normalizePagination,
+  paginated,
+  PaginationQuery,
+} from '../common/pagination';
 import { Banner, BannerPlacement } from './banner.entity';
 
 export type BannerInput = {
@@ -27,7 +32,6 @@ type PublicBanner = {
     id: string;
     slug: string;
     name: string;
-    type: string;
   } | null;
 };
 
@@ -40,16 +44,25 @@ export class BannersService {
     private readonly categoryRepository: Repository<Category>,
   ) {}
 
-  findAll() {
-    return this.bannerRepository.find({
-      relations: {
-        category: true,
-      },
-      order: {
-        priority: 'ASC',
-        createdAt: 'DESC',
-      },
-    });
+  async findAll(query: PaginationQuery = {}) {
+    const { page, limit, search, skip } = normalizePagination(query);
+    const builder = this.bannerRepository
+      .createQueryBuilder('banner')
+      .leftJoinAndSelect('banner.category', 'category')
+      .orderBy('banner.priority', 'ASC')
+      .addOrderBy('banner.createdAt', 'DESC')
+      .skip(skip)
+      .take(limit);
+
+    if (search) {
+      builder.where('banner.title ILIKE :search', {
+        search: `%${search}%`,
+      });
+    }
+
+    const [items, total] = await builder.getManyAndCount();
+
+    return paginated(items, total, page, limit);
   }
 
   async findHomeBanners() {
@@ -196,7 +209,6 @@ export class BannersService {
             id: banner.category.id,
             slug: banner.category.slug,
             name: banner.category.name,
-            type: banner.category.type,
           }
         : null,
     };

@@ -6,12 +6,14 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 
 import { AdminAuthGuard } from '../auth/admin-auth.guard';
 import type { BannerInput } from '../banners/banners.service';
 import type { CategoryInput } from '../categories/categories.service';
+import type { PaginationQuery } from '../common/pagination';
 import type {
   CreateOrderInput,
   UpdateOrderInput,
@@ -30,8 +32,13 @@ export class AdminController {
   }
 
   @Get('categories')
-  listCategories() {
-    return this.adminService.listCategories();
+  listCategories(@Query() query: PaginationQuery) {
+    return this.adminService.listCategories(query);
+  }
+
+  @Get('categories/:id')
+  getCategory(@Param('id') id: string) {
+    return this.adminService.getCategory(id);
   }
 
   @Post('categories')
@@ -53,8 +60,13 @@ export class AdminController {
   }
 
   @Get('banners')
-  listBanners() {
-    return this.adminService.listBanners();
+  listBanners(@Query() query: PaginationQuery) {
+    return this.adminService.listBanners(query);
+  }
+
+  @Get('banners/:id')
+  getBanner(@Param('id') id: string) {
+    return this.adminService.getBanner(id);
   }
 
   @Post('banners')
@@ -73,8 +85,13 @@ export class AdminController {
   }
 
   @Get('products')
-  listProducts() {
-    return this.adminService.listProducts();
+  listProducts(@Query() query: PaginationQuery) {
+    return this.adminService.listProducts(query);
+  }
+
+  @Get('products/:id')
+  getProduct(@Param('id') id: string) {
+    return this.adminService.getProduct(id);
   }
 
   @Post('products')
@@ -93,8 +110,13 @@ export class AdminController {
   }
 
   @Get('orders')
-  listOrders() {
-    return this.adminService.listOrders();
+  listOrders(@Query() query: PaginationQuery) {
+    return this.adminService.listOrders(query);
+  }
+
+  @Get('orders/:id')
+  getOrder(@Param('id') id: string) {
+    return this.adminService.getOrder(id);
   }
 
   @Post('orders')

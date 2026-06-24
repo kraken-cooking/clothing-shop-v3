@@ -6,6 +6,11 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 
+import {
+  normalizePagination,
+  paginated,
+  PaginationQuery,
+} from '../common/pagination';
 import { Product } from '../products/product.entity';
 import { OrderItem } from './order-item.entity';
 import { Order, OrderStatus } from './order.entity';
@@ -45,17 +50,28 @@ export class OrdersService {
     private readonly productRepository: Repository<Product>,
   ) {}
 
-  findAll() {
-    return this.orderRepository.find({
-      relations: {
-        items: {
-          product: true,
+  async findAll(query: PaginationQuery = {}) {
+    const { page, limit, search, skip } = normalizePagination(query);
+    const builder = this.orderRepository
+      .createQueryBuilder('order')
+      .leftJoinAndSelect('order.items', 'item')
+      .leftJoinAndSelect('item.product', 'product')
+      .orderBy('order.createdAt', 'DESC')
+      .skip(skip)
+      .take(limit);
+
+    if (search) {
+      builder.where(
+        '(order.customerName ILIKE :search OR order.customerPhone ILIKE :search OR order.status::text ILIKE :search)',
+        {
+          search: `%${search}%`,
         },
-      },
-      order: {
-        createdAt: 'DESC',
-      },
-    });
+      );
+    }
+
+    const [items, total] = await builder.getManyAndCount();
+
+    return paginated(items, total, page, limit);
   }
 
   async findOne(id: string) {
