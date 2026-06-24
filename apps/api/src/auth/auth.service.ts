@@ -34,6 +34,7 @@ export class AuthService {
       {
         sub: admin.id,
         email: admin.email,
+        role: admin.role,
       },
       process.env.JWT_SECRET!,
       {

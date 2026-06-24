@@ -1,0 +1,264 @@
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { In, Repository } from 'typeorm';
+
+import { Category } from '../categories/category.entity';
+import { Product } from './product.entity';
+
+export type ProductInput = {
+  id?: string;
+  title: string;
+  sku: string;
+  categoryIds?: string[];
+  images?: string[];
+  description?: string;
+  colors?: string[];
+  sizes?: string[];
+  price: number;
+  stock?: number;
+  isActive?: boolean;
+};
+
+type PublicCategory = {
+  id: string;
+  slug: string;
+  name: string;
+  type: string;
+};
+
+type PublicProduct = {
+  id: string;
+  title: string;
+  categories: PublicCategory[];
+  images: string[];
+  description: string;
+  colors: string[];
+  sizes: string[];
+  price: number;
+  inStock: boolean;
+};
+
+@Injectable()
+export class ProductsService {
+  constructor(
+    @InjectRepository(Product)
+    private readonly productRepository: Repository<Product>,
+    @InjectRepository(Category)
+    private readonly categoryRepository: Repository<Category>,
+  ) {}
+
+  findAll() {
+    return this.productRepository.find({
+      relations: {
+        categories: true,
+      },
+      order: {
+        createdAt: 'DESC',
+      },
+    });
+  }
+
+  async findPublicAll() {
+    const products = await this.productRepository.find({
+      where: {
+        isActive: true,
+      },
+      relations: {
+        categories: true,
+      },
+      order: {
+        createdAt: 'DESC',
+      },
+    });
+
+    return products.map((product) => this.toPublicProduct(product));
+  }
+
+  async findOne(id: string) {
+    const product = await this.productRepository.findOne({
+      where: { id },
+      relations: {
+        categories: true,
+      },
+    });
+
+    if (!product) {
+      throw new NotFoundException('Product not found');
+    }
+
+    return product;
+  }
+
+  async findPublicOne(id: string) {
+    const product = await this.productRepository.findOne({
+      where: {
+        id,
+        isActive: true,
+      },
+      relations: {
+        categories: true,
+      },
+    });
+
+    if (!product) {
+      throw new NotFoundException('Product not found');
+    }
+
+    return this.toPublicProduct(product);
+  }
+
+  async create(input: ProductInput) {
+    const id = this.toReadableId(input.id || input.title);
+    await this.ensureIdAvailable(id);
+    await this.ensureSkuAvailable(input.sku);
+
+    const product = this.productRepository.create({
+      id,
+      title: input.title,
+      sku: input.sku,
+      images: input.images ?? [],
+      description: input.description ?? '',
+      colors: input.colors ?? [],
+      sizes: input.sizes ?? [],
+      price: input.price,
+      stock: input.stock ?? 0,
+      isActive: input.isActive ?? true,
+      categories: await this.loadCategories(input.categoryIds ?? []),
+    });
+
+    return this.productRepository.save(product);
+  }
+
+  async update(id: string, input: Partial<ProductInput>) {
+    const product = await this.findOne(id);
+
+    if (input.title !== undefined) {
+      product.title = input.title;
+    }
+
+    if (input.sku !== undefined) {
+      await this.ensureSkuAvailable(input.sku, id);
+      product.sku = input.sku;
+    }
+
+    if (input.categoryIds !== undefined) {
+      product.categories = await this.loadCategories(input.categoryIds);
+    }
+
+    if (input.images !== undefined) {
+      product.images = input.images;
+    }
+
+    if (input.description !== undefined) {
+      product.description = input.description;
+    }
+
+    if (input.colors !== undefined) {
+      product.colors = input.colors;
+    }
+
+    if (input.sizes !== undefined) {
+      product.sizes = input.sizes;
+    }
+
+    if (input.price !== undefined) {
+      product.price = input.price;
+    }
+
+    if (input.stock !== undefined) {
+      product.stock = input.stock;
+    }
+
+    if (input.isActive !== undefined) {
+      product.isActive = input.isActive;
+    }
+
+    return this.productRepository.save(product);
+  }
+
+  async remove(id: string) {
+    const product = await this.findOne(id);
+
+    await this.productRepository.remove(product);
+
+    return {
+      deleted: true,
+    };
+  }
+
+  private async loadCategories(categoryIds: string[]) {
+    if (!categoryIds.length) {
+      return [];
+    }
+
+    const categories = await this.categoryRepository.find({
+      where: { id: In(categoryIds) },
+    });
+
+    if (categories.length !== categoryIds.length) {
+      throw new BadRequestException('One or more categories were not found');
+    }
+
+    return categories;
+  }
+
+  private async ensureIdAvailable(id: string) {
+    const existing = await this.productRepository.findOne({
+      where: { id },
+    });
+
+    if (existing) {
+      throw new ConflictException('Product id already exists');
+    }
+  }
+
+  private async ensureSkuAvailable(sku: string, currentId?: string) {
+    const existing = await this.productRepository.findOne({
+      where: { sku },
+    });
+
+    if (existing && existing.id !== currentId) {
+      throw new ConflictException('Product sku already exists');
+    }
+  }
+
+  private toReadableId(value: string) {
+    const id = value
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+
+    if (!id) {
+      throw new BadRequestException('Product id is required');
+    }
+
+    return id;
+  }
+
+  private toPublicProduct(product: Product): PublicProduct {
+    return {
+      id: product.id,
+      title: product.title,
+      categories: (product.categories ?? [])
+        .filter((category) => category.isActive)
+        .map((category) => ({
+          id: category.id,
+          slug: category.slug,
+          name: category.name,
+          type: category.type,
+        })),
+      images: product.images,
+      description: product.description,
+      colors: product.colors,
+      sizes: product.sizes,
+      price: product.price,
+      inStock: product.stock > 0,
+    };
+  }
+}

@@ -1,7 +1,9 @@
-import { Body, Controller, Get } from '@nestjs/common';
+import { Controller, Get, UseGuards } from '@nestjs/common';
+import { AdminAuthGuard } from '../auth/admin-auth.guard';
 import { AdminUserService } from './admin-user.service';
 
-@Controller('admin-user')
+@Controller('api/admin/users')
+@UseGuards(AdminAuthGuard)
 export class AdminUserController {
   constructor(private readonly adminUserService: AdminUserService) {}
 
@@ -9,9 +11,4 @@ export class AdminUserController {
   findAll() {
     return this.adminUserService.findAll();
   }
-
-  // @Post()
-  // create(@Body() body: { email: string; password: string }) {
-  //   return this.adminUserService.create(body.email, body.password);
-  // }
 }

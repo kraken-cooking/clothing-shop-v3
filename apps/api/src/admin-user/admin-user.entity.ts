@@ -3,7 +3,13 @@ import {
   Column,
   PrimaryGeneratedColumn,
   CreateDateColumn,
+  UpdateDateColumn,
 } from 'typeorm';
+
+export enum AdminRole {
+  Admin = 'admin',
+  SuperAdmin = 'super_admin',
+}
 
 @Entity('admin-user')
 export class AdminUser {
@@ -16,6 +22,16 @@ export class AdminUser {
   @Column()
   password: string;
 
+  @Column({
+    type: 'enum',
+    enum: AdminRole,
+    default: AdminRole.Admin,
+  })
+  role: AdminRole;
+
   @CreateDateColumn()
   createdAt: Date;
+
+  @UpdateDateColumn()
+  updatedAt: Date;
 }

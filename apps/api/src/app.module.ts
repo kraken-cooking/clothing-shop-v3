@@ -5,8 +5,12 @@ import { AppService } from './app.service';
 import { HealthModule } from './health/health.module';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { AdminModule } from './admin/admin.module';
 import { AdminUserModule } from './admin-user/admin-user.module';
 import { AuthModule } from './auth/auth.module';
+import { BannersModule } from './banners/banners.module';
+import { CategoriesModule } from './categories/categories.module';
+import { OrdersModule } from './orders/orders.module';
 import { ProductsModule } from './products/products.module';
 
 @Module({
@@ -36,9 +40,13 @@ import { ProductsModule } from './products/products.module';
 
     // api module
     HealthModule,
+    AdminModule,
     AdminUserModule,
-    ProductsModule,
     AuthModule,
+    BannersModule,
+    CategoriesModule,
+    OrdersModule,
+    ProductsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

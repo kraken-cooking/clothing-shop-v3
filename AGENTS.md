@@ -59,10 +59,12 @@ DB_USER=
 DB_PASSWORD=
 DB_NAME=
 JWT_SECRET=
+SUPER_ADMIN_EMAIL=
+SUPER_ADMIN_PASSWORD=
 PORT=
 ```
 
-`PORT` is optional. `JWT_SECRET` is required for admin auth token signing even if it is not present in older local `.env` files.
+`PORT` is optional. `JWT_SECRET` is required for admin auth token signing. When `SUPER_ADMIN_EMAIL` and `SUPER_ADMIN_PASSWORD` are present, the API bootstraps that account as `super_admin`.
 
 TypeORM is configured with `synchronize: true`, so local database schemas may be changed automatically when entities change. Be careful when pointing the app at shared or production-like databases.
 
@@ -97,7 +99,11 @@ There are no root aggregate build, lint, or test scripts currently. Use filtered
 
 - API source lives under `apps/api/src`.
 - API modules are registered in `apps/api/src/app.module.ts`.
-- The product controller currently returns placeholder product data.
+- Keep management APIs under `api/admin/*` and guard them with `AdminAuthGuard`.
+- Keep storefront/customer APIs under `api/*` and return public response shapes instead of raw admin entities.
+- Admin catalog routes include `api/admin/categories`, `api/admin/banners`, `api/admin/products`, and `api/admin/orders`.
+- Public storefront-facing routes include `api/categories`, `api/products`, `api/products/:id`, `api/banners/home`, `api/banners/category/:categoryId`, and `POST api/orders`.
+- Public product responses should not expose admin-only fields such as `sku`, exact `stock`, `isActive`, or timestamps.
 - Admin users use the `admin-user` table and UUID primary keys.
 - Password handling uses `bcrypt`; auth token signing uses `jsonwebtoken`.
 - Frontend entrypoints are `apps/admin/src/main.tsx` and `apps/storefront/src/main.tsx`.

@@ -4,13 +4,18 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
+import type { Request } from 'express';
 
 import * as jwt from 'jsonwebtoken';
+
+type AdminRequest = Request & {
+  admin?: string | jwt.JwtPayload;
+};
 
 @Injectable()
 export class AdminAuthGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {
-    const request = context.switchToHttp().getRequest();
+    const request = context.switchToHttp().getRequest<AdminRequest>();
 
     const authHeader = request.headers.authorization;
 
