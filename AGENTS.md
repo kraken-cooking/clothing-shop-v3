@@ -46,6 +46,8 @@ The API listens on `process.env.PORT` or falls back to `3000`.
 
 Vite chooses its normal dev server port for each frontend. If running both frontend apps at the same time, start them separately and use the ports printed by Vite.
 
+The admin app proxies `/api` to `http://localhost:3000` in Vite development, so run the API alongside `pnpm admin:dev` for login and management workflows.
+
 ## API Environment
 
 `apps/api/.env` is loaded by Nest `ConfigModule`. Do not commit secrets or copy secret values into documentation.
@@ -102,12 +104,27 @@ There are no root aggregate build, lint, or test scripts currently. Use filtered
 - Keep management APIs under `api/admin/*` and guard them with `AdminAuthGuard`.
 - Keep storefront/customer APIs under `api/*` and return public response shapes instead of raw admin entities.
 - Admin catalog routes include `api/admin/categories`, `api/admin/banners`, `api/admin/products`, and `api/admin/orders`.
+- Admin list routes return paginated responses with `items`, `total`, `page`, `limit`, and `totalPages`; accept `page`, `limit`, and optional `search`.
+- Admin upload route is `POST api/admin/uploads` with multipart field `file`. It stores files under `apps/api/public/uploads` and serves them from `/uploads/:name`.
+- Admin upload cleanup route is `POST api/admin/uploads/cleanup`. It moves unused files to `apps/api/public/archived` on the first run and deletes still-unused archived files on the next run.
 - Public storefront-facing routes include `api/categories`, `api/products`, `api/products/:id`, `api/banners/home`, `api/banners/category/:categoryId`, and `POST api/orders`.
 - Public product responses should not expose admin-only fields such as `sku`, exact `stock`, `isActive`, or timestamps.
 - Admin users use the `admin-user` table and UUID primary keys.
 - Password handling uses `bcrypt`; auth token signing uses `jsonwebtoken`.
 - Frontend entrypoints are `apps/admin/src/main.tsx` and `apps/storefront/src/main.tsx`.
-- Both frontend apps currently contain Vite starter UI; expect shared patterns between them.
+- The admin app is a working shop management console for guarded category, banner, product, and order workflows.
+- Admin menu sections use distinct browser routes. Table/list pages stay at `/products`, `/categories`, `/banners`, and `/orders`; create/edit forms use `/add` and `/edit/:id` child paths.
+- Admin routes are defined centrally in `apps/admin/src/app/routes/index.tsx` with React Router Data Router.
+- Admin routed page files live in `features/<domain>/pages` using named files such as `products-page.tsx` and `product-form-page.tsx`; `pages/index.ts` is a barrel export only.
+- Admin form/detail UI lives in `features/<domain>/components`, not inside route config files.
+- The admin `/components` route is the UI consistency reference. Update it first when introducing or changing shared UI patterns.
+- Admin shared shadcn primitives live in `apps/admin/src/shared/components/ui`; project-specific shared controls live in `apps/admin/src/shared/components/custom`.
+- Admin feature pages should use the same shared controls shown in `/components`, including `Button`, `Input`, `Textarea`, `Select`, `Table`, `Badge`, `InputGroup`, and `ComboboxMultiple`.
+- Admin forms use React Hook Form with Zod validation.
+- Product rich text editing uses TipTap with formatting controls and image upload insertion.
+- Delete actions stay in table rows and must show a confirmation modal before calling delete APIs.
+- The admin UI stores the auth token in local storage under `clothing-shop-admin-token`.
+- The storefront app currently contains Vite starter UI; replace it with customer-facing flows when implementing storefront work.
 
 ## Agent Workflow
 
