@@ -3,7 +3,7 @@ import Placeholder from '@tiptap/extension-placeholder'
 import { EditorContent, useEditor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Bold, ImagePlus, Italic, Link as LinkIcon, List, Pencil, Save, Search, Trash2, Underline as UnderlineIcon } from 'lucide-react'
+import { Bold, ImagePlus, Italic, Link as LinkIcon, List, Pencil, Search, Trash2, Underline as UnderlineIcon } from 'lucide-react'
 import type { ComponentProps, ReactNode } from 'react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -354,6 +354,14 @@ export function TableActionCell({
   return <TableCell className={cn('table-action-cell', className)} {...props} />
 }
 
+export function IdentifierValue({ value }: { value: string }) {
+  return (
+    <code className="table-identifier" title={value}>
+      {value}
+    </code>
+  )
+}
+
 export function ConfirmModal({
   message,
   onCancel,
@@ -512,22 +520,6 @@ export function StatusBadge({
       {children}
     </ShadcnBadge>
   )
-}
-
-export function FormActions({ isSaving, to }: { isSaving: boolean; to: string }) {
-  return (
-    <div className="form-actions">
-      <Button asChild variant="secondary"><Link to={to}>Cancel</Link></Button>
-      <Button disabled={isSaving} type="submit">
-        <Save data-icon="inline-start" size={16} />
-        {isSaving ? 'Saving...' : 'Save'}
-      </Button>
-    </div>
-  )
-}
-
-export function FieldError({ message }: { message?: string }) {
-  return message ? <span className="field-error">{message}</span> : null
 }
 
 export function usePagedList<T>(path: string, token: string) {

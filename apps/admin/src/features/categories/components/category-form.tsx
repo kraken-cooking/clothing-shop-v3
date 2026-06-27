@@ -1,6 +1,10 @@
+import { Controller } from 'react-hook-form'
 import type { UseFormReturn } from 'react-hook-form'
-import { FieldError, FormActions } from '@/shared/admin'
+import { Link } from 'react-router-dom'
 import type { CategoryFormValues } from '@/shared/admin'
+import { Button } from '@/shared/components/ui/button'
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/shared/components/ui/card'
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/shared/components/ui/field'
 import { Input } from '@/shared/components/ui/input'
 
 type CategoryFormProps = {
@@ -10,22 +14,87 @@ type CategoryFormProps = {
 }
 
 export function CategoryForm({ form, isSaving, onSubmit }: CategoryFormProps) {
+  const formId = 'category-form'
+
   return (
-    <form className="panel form-page compact-form" onSubmit={form.handleSubmit(onSubmit)}>
-      <label>
-        Name
-        <Input {...form.register('name')} />
-        <FieldError message={form.formState.errors.name?.message} />
-      </label>
-      <label>
-        Slug
-        <Input {...form.register('slug')} placeholder="auto-generated if empty" />
-      </label>
-      <label className="checkbox-row">
-        <input type="checkbox" {...form.register('isActive')} />
-        Active category
-      </label>
-      <FormActions isSaving={isSaving} to="/categories" />
-    </form>
+    <Card className="form-card compact-form-card">
+      <CardHeader>
+        <CardTitle>Category details</CardTitle>
+        <CardDescription>
+          Manage the category label, optional code, and storefront visibility.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form id={formId} onSubmit={form.handleSubmit(onSubmit)}>
+          <FieldGroup>
+            <Controller
+              control={form.control}
+              name="name"
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor="category-form-name">Name</FieldLabel>
+                  <Input
+                    {...field}
+                    aria-invalid={fieldState.invalid}
+                    autoComplete="off"
+                    id="category-form-name"
+                    placeholder="Outerwear"
+                  />
+                  {fieldState.invalid ? <FieldError errors={[fieldState.error]} /> : null}
+                </Field>
+              )}
+            />
+            <Controller
+              control={form.control}
+              name="slug"
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor="category-form-slug">Code</FieldLabel>
+                  <Input
+                    {...field}
+                    aria-invalid={fieldState.invalid}
+                    autoComplete="off"
+                    id="category-form-slug"
+                    placeholder="auto-generated if empty"
+                  />
+                  <FieldDescription>
+                    Used as the category code in tables and storefront URLs.
+                  </FieldDescription>
+                  {fieldState.invalid ? <FieldError errors={[fieldState.error]} /> : null}
+                </Field>
+              )}
+            />
+            <Controller
+              control={form.control}
+              name="isActive"
+              render={({ field, fieldState }) => (
+                <Field className="justify-start" data-invalid={fieldState.invalid} orientation="horizontal">
+                  <input
+                    checked={field.value}
+                    id="category-form-is-active"
+                    onBlur={field.onBlur}
+                    onChange={(event) => field.onChange(event.target.checked)}
+                    ref={field.ref}
+                    type="checkbox"
+                  />
+                  <FieldLabel htmlFor="category-form-is-active">Active category</FieldLabel>
+                  {fieldState.invalid ? <FieldError errors={[fieldState.error]} /> : null}
+                </Field>
+              )}
+            />
+          </FieldGroup>
+        </form>
+      </CardContent>
+      <CardFooter>
+        <Field orientation="horizontal">
+          <Button asChild variant="outline">
+            <Link to="/categories">Cancel</Link>
+          </Button>
+          <Button disabled={isSaving} form={formId} type="submit">
+            {isSaving ? 'Saving...' : 'Save'}
+          </Button>
+        </Field>
+      </CardFooter>
+    </Card>
   )
 }

@@ -2,7 +2,7 @@ import { Mail, Search } from "lucide-react";
 import { useState } from "react";
 import {
   DataPanel,
-  FormActions,
+  IdentifierValue,
   PageHeader,
   PaginationControls,
   RichTextEditor,
@@ -23,6 +23,8 @@ import {
 } from "@/shared/components/ui/avatar";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/shared/components/ui/card";
+import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/shared/components/ui/field";
 import { Input } from "@/shared/components/ui/input";
 import {
   InputGroup,
@@ -184,6 +186,7 @@ export function ShadcnPreviewPage() {
                     <TableHeader>
                       <TableRow>
                         <TableHead>Product</TableHead>
+                        <TableHead>SKU</TableHead>
                         <TableHead>Status</TableHead>
                         <TableActionHead />
                       </TableRow>
@@ -191,6 +194,7 @@ export function ShadcnPreviewPage() {
                     <TableBody>
                       <TableRow>
                         <TableCell>Classic linen shirt</TableCell>
+                        <TableCell><IdentifierValue value="SKU-LINEN-001" /></TableCell>
                         <TableCell><StatusBadge tone="green">Active</StatusBadge></TableCell>
                         <TableActionCell>
                           <TableActions
@@ -223,58 +227,81 @@ export function ShadcnPreviewPage() {
               <p>Use this structure for create and edit workflows across catalog and merchandising.</p>
             </div>
             <div className="component-example">
-              <form className="panel form-page preview-form">
-                <label>
-                  Title
-                  <Input placeholder="Classic linen shirt" />
-                </label>
-                <div className="inline-fields">
-                  <label>
-                    Price
-                    <Input min="0" step="0.01" type="number" />
-                  </label>
-                  <label>
-                    Status
-                    <Select defaultValue="active">
-                      <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Select status" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="active">Active</SelectItem>
-                        <SelectItem value="hidden">Hidden</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </label>
-                </div>
-                <label>
-                  Categories
-                  <ComboboxMultiple
-                    onChange={setSelectedCategories}
-                    options={categoryOptions}
-                    placeholder="Select categories"
-                    value={selectedCategories}
-                  />
-                </label>
-                <UploadField
-                  label="Product images"
-                  onChange={setImages}
-                  onUploaded={(url) => setImages([images.trim(), url].filter(Boolean).join("\n"))}
-                  previewMode="product"
-                  token="preview-token"
-                  value={images}
-                />
-                <RichTextEditor
-                  label="Description"
-                  onChange={setDescription}
-                  token="preview-token"
-                  value={description}
-                />
-                <label className="checkbox-row">
-                  <input type="checkbox" defaultChecked />
-                  Active product
-                </label>
-                <FormActions isSaving={false} to="/components" />
-              </form>
+              <Card className="product-form-card preview-form">
+                <CardHeader>
+                  <CardTitle>Product details</CardTitle>
+                  <CardDescription>
+                    Use Card, FieldGroup, Controller-backed fields, and a footer action row for product forms.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <form id="preview-product-form" onSubmit={(event) => event.preventDefault()}>
+                    <FieldGroup>
+                      <Field>
+                        <FieldLabel htmlFor="preview-product-title">Title</FieldLabel>
+                        <Input id="preview-product-title" placeholder="Classic linen shirt" />
+                      </Field>
+                      <div className="inline-fields">
+                        <Field>
+                          <FieldLabel htmlFor="preview-product-price">Price</FieldLabel>
+                          <Input id="preview-product-price" min="0" step="0.01" type="number" />
+                        </Field>
+                        <Field>
+                          <FieldLabel>Status</FieldLabel>
+                          <Select defaultValue="active">
+                            <SelectTrigger className="w-full">
+                              <SelectValue placeholder="Select status" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="active">Active</SelectItem>
+                              <SelectItem value="hidden">Hidden</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </Field>
+                      </div>
+                      <Field>
+                        <FieldLabel>Categories</FieldLabel>
+                        <ComboboxMultiple
+                          onChange={setSelectedCategories}
+                          options={categoryOptions}
+                          placeholder="Select categories"
+                          value={selectedCategories}
+                        />
+                        <FieldDescription>Assign one or more storefront browsing categories.</FieldDescription>
+                      </Field>
+                      <Field>
+                        <UploadField
+                          label="Product images"
+                          onChange={setImages}
+                          onUploaded={(url) => setImages([images.trim(), url].filter(Boolean).join("\n"))}
+                          previewMode="product"
+                          token="preview-token"
+                          value={images}
+                        />
+                      </Field>
+                      <Field>
+                        <RichTextEditor
+                          label="Description"
+                          onChange={setDescription}
+                          token="preview-token"
+                          value={description}
+                        />
+                        <FieldDescription>Use this for product benefits, fit, materials, and care notes.</FieldDescription>
+                      </Field>
+                      <Field className="justify-start" orientation="horizontal">
+                        <input id="preview-product-active" type="checkbox" defaultChecked />
+                        <FieldLabel htmlFor="preview-product-active">Active product</FieldLabel>
+                      </Field>
+                    </FieldGroup>
+                  </form>
+                </CardContent>
+                <CardFooter>
+                  <Field orientation="horizontal">
+                    <Button type="button" variant="outline">Cancel</Button>
+                    <Button form="preview-product-form" type="submit">Save</Button>
+                  </Field>
+                </CardFooter>
+              </Card>
             </div>
           </article>
 
@@ -322,6 +349,7 @@ export function ShadcnPreviewPage() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Name</TableHead>
+                    <TableHead>Code</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Total</TableHead>
                     <TableActionHead />
@@ -330,6 +358,7 @@ export function ShadcnPreviewPage() {
                 <TableBody>
                   <TableRow>
                     <TableCell>Classic linen shirt</TableCell>
+                    <TableCell><IdentifierValue value="SKU-LINEN-001" /></TableCell>
                     <TableCell>
                       <Badge variant="secondary">Active</Badge>
                     </TableCell>
@@ -342,6 +371,7 @@ export function ShadcnPreviewPage() {
                   </TableRow>
                   <TableRow>
                     <TableCell>Relaxed wool coat</TableCell>
+                    <TableCell><IdentifierValue value="SKU-COAT-024" /></TableCell>
                     <TableCell>
                       <Badge variant="secondary">Draft</Badge>
                     </TableCell>

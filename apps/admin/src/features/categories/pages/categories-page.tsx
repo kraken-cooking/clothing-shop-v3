@@ -11,6 +11,7 @@ import {
 } from '@/shared/components/ui/table'
 import {
   DataPanel,
+  IdentifierValue,
   PageHeader,
   PaginationControls,
   StatusBadge,
@@ -38,8 +39,8 @@ export function CategoriesPage({ token }: { token: string }) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Slug</TableHead>
+              <TableHead>Category</TableHead>
+              <TableHead>Code</TableHead>
               <TableHead>Status</TableHead>
               <TableActionHead />
             </TableRow>
@@ -48,7 +49,7 @@ export function CategoriesPage({ token }: { token: string }) {
             {list.data.items.map((category) => (
               <TableRow key={category.id}>
                 <TableCell><strong>{category.name}</strong></TableCell>
-                <TableCell>{category.slug}</TableCell>
+                <TableCell><IdentifierValue value={category.slug} /></TableCell>
                 <TableCell><StatusBadge tone={category.isActive ? 'green' : 'muted'}>{category.isActive ? 'Active' : 'Hidden'}</StatusBadge></TableCell>
                 <TableActionCell>
                   <TableActions

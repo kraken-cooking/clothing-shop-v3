@@ -10,6 +10,7 @@ import {
 } from '@/shared/components/ui/table'
 import {
   DataPanel,
+  IdentifierValue,
   money,
   PageHeader,
   PaginationControls,
@@ -38,6 +39,7 @@ export function OrdersPage({ token }: { token: string }) {
         <Table>
           <TableHeader>
             <TableRow>
+              <TableHead>Order ID</TableHead>
               <TableHead>Customer</TableHead>
               <TableHead>Status</TableHead>
               <TableHead>Total</TableHead>
@@ -48,9 +50,10 @@ export function OrdersPage({ token }: { token: string }) {
           <TableBody>
             {list.data.items.map((order) => (
               <TableRow key={order.id}>
+                <TableCell><IdentifierValue value={order.id} /></TableCell>
                 <TableCell>
                   <strong>{order.customerName}</strong>
-                  <span>{order.customerPhone}</span>
+                  <span> - {order.customerPhone}</span>
                 </TableCell>
                 <TableCell><StatusBadge tone={statusTone(order.status)}>{titleCase(order.status)}</StatusBadge></TableCell>
                 <TableCell>{money(order.totalPrice)}</TableCell>

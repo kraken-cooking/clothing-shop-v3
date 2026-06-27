@@ -11,6 +11,7 @@ import {
 } from '@/shared/components/ui/table'
 import {
   DataPanel,
+  IdentifierValue,
   PageHeader,
   PaginationControls,
   StatusBadge,
@@ -39,6 +40,8 @@ export function BannersPage({ token }: { token: string }) {
           <TableHeader>
             <TableRow>
               <TableHead>Banner</TableHead>
+              <TableHead>ID</TableHead>
+              <TableHead>Category</TableHead>
               <TableHead>Placement</TableHead>
               <TableHead>Images</TableHead>
               <TableHead>Status</TableHead>
@@ -50,8 +53,9 @@ export function BannersPage({ token }: { token: string }) {
               <TableRow key={banner.id}>
                 <TableCell>
                   <strong>{banner.title}</strong>
-                  <span>{banner.category?.name || 'No category'}</span>
                 </TableCell>
+                <TableCell><IdentifierValue value={banner.id} /></TableCell>
+                <TableCell>{banner.category?.name || 'No category'}</TableCell>
                 <TableCell>{banner.placement}</TableCell>
                 <TableCell>{banner.images.length}</TableCell>
                 <TableCell><StatusBadge tone={banner.isActive ? 'green' : 'muted'}>{banner.isActive ? 'Active' : 'Hidden'}</StatusBadge></TableCell>

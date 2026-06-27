@@ -11,6 +11,7 @@ import {
 } from '@/shared/components/ui/table'
 import {
   DataPanel,
+  IdentifierValue,
   money,
   PageHeader,
   PaginationControls,
@@ -40,6 +41,7 @@ export function ProductsPage({ token }: { token: string }) {
           <TableHeader>
             <TableRow>
               <TableHead>Product</TableHead>
+              <TableHead>SKU</TableHead>
               <TableHead>Price</TableHead>
               <TableHead>Stock</TableHead>
               <TableHead>Status</TableHead>
@@ -51,8 +53,8 @@ export function ProductsPage({ token }: { token: string }) {
               <TableRow key={product.id}>
                 <TableCell>
                   <strong>{product.title}</strong>
-                  <span>{product.sku}</span>
                 </TableCell>
+                <TableCell><IdentifierValue value={product.sku} /></TableCell>
                 <TableCell>{money(product.price)}</TableCell>
                 <TableCell>{product.stock}</TableCell>
                 <TableCell><StatusBadge tone={product.isActive ? 'green' : 'muted'}>{product.isActive ? 'Active' : 'Hidden'}</StatusBadge></TableCell>

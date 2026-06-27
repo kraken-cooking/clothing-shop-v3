@@ -329,6 +329,17 @@ textarea {
   margin-left: auto;
 }
 
+.table-identifier {
+  display: inline-block;
+  max-width: 180px;
+  overflow: hidden;
+  color: var(--app-foreground);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: 0.82rem;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+
 .table-wrap {
   overflow-x: auto;
 }
@@ -387,7 +398,25 @@ textarea {
   max-width: 560px;
 }
 
-.form-page label,
+.form-card {
+  width: 100%;
+  max-width: 920px;
+}
+
+.compact-form-card {
+  max-width: 560px;
+}
+
+.product-form-card {
+  width: 100%;
+  max-width: 920px;
+}
+
+.form-card [data-slot="card-content"] form,
+.product-form-card [data-slot="card-content"] form {
+  display: grid;
+}
+
 .stack label {
   display: grid;
   gap: 6px;
@@ -476,8 +505,15 @@ textarea {
 
 .image-preview-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
   gap: 10px;
+}
+
+.image-preview-grid.banner {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.image-preview-grid.product {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .image-preview {
@@ -492,8 +528,15 @@ textarea {
 .image-preview img {
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 3;
   object-fit: cover;
+}
+
+.image-preview-grid.banner .image-preview img {
+  aspect-ratio: 16 / 5;
+}
+
+.image-preview-grid.product .image-preview img {
+  aspect-ratio: 3 / 4;
 }
 
 .image-preview figcaption {
@@ -518,6 +561,18 @@ textarea {
   border: 1px dashed var(--app-border-strong);
   border-radius: var(--radius);
   color: var(--app-muted);
+}
+
+@media (max-width: 720px) {
+  .image-preview-grid.product {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 460px) {
+  .image-preview-grid.product {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .upload-row {
