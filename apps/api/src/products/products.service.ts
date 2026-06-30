@@ -12,6 +12,7 @@ import {
   normalizePagination,
   paginated,
   PaginationQuery,
+  PaginatedResult,
 } from '../common/pagination';
 import { Product } from './product.entity';
 
@@ -27,6 +28,10 @@ export type ProductInput = {
   price: number;
   stock?: number;
   isActive?: boolean;
+};
+
+export type PublicProductQuery = PaginationQuery & {
+  category?: string;
 };
 
 type PublicCategory = {
@@ -46,6 +51,8 @@ type PublicProduct = {
   price: number;
   inStock: boolean;
 };
+
+export type PublicProductSummary = PublicProduct;
 
 @Injectable()
 export class ProductsService {
@@ -79,7 +86,51 @@ export class ProductsService {
     return paginated(items, total, page, limit);
   }
 
-  async findPublicAll() {
+  async findPublicAll(
+    query: PublicProductQuery = {},
+  ): Promise<PaginatedResult<PublicProductSummary>> {
+    const { page, limit, search, skip } = normalizePagination(query);
+    const category = query.category?.trim();
+    const builder = this.productRepository
+      .createQueryBuilder('product')
+      .leftJoinAndSelect('product.categories', 'category')
+      .where('product.isActive = :isActive', { isActive: true })
+      .orderBy('product.createdAt', 'DESC')
+      .skip(skip)
+      .take(limit);
+
+    if (search) {
+      builder.andWhere(
+        '(product.title ILIKE :search OR product.description ILIKE :search)',
+        {
+          search: `%${search}%`,
+        },
+      );
+    }
+
+    if (category) {
+      const isUuid = this.isUuid(category);
+      builder.andWhere(
+        isUuid
+          ? '(category.id = :category OR category.slug = :category)'
+          : 'category.slug = :category',
+        {
+          category,
+        },
+      );
+    }
+
+    const [items, total] = await builder.getManyAndCount();
+
+    return paginated(
+      items.map((product) => this.toPublicProduct(product)),
+      total,
+      page,
+      limit,
+    );
+  }
+
+  async findPublicFeatured(limit = 8): Promise<PublicProductSummary[]> {
     const products = await this.productRepository.find({
       where: {
         isActive: true,
@@ -90,6 +141,7 @@ export class ProductsService {
       order: {
         createdAt: 'DESC',
       },
+      take: Math.min(Math.max(limit, 1), 24),
     });
 
     return products.map((product) => this.toPublicProduct(product));
@@ -255,6 +307,12 @@ export class ProductsService {
     }
 
     return id;
+  }
+
+  private isUuid(value: string) {
+    return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+      value,
+    );
   }
 
   private toPublicProduct(product: Product): PublicProduct {

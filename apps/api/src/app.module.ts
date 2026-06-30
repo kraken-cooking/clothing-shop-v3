@@ -12,6 +12,7 @@ import { BannersModule } from './banners/banners.module';
 import { CategoriesModule } from './categories/categories.module';
 import { OrdersModule } from './orders/orders.module';
 import { ProductsModule } from './products/products.module';
+import { StorefrontModule } from './storefront/storefront.module';
 import { UploadsModule } from './uploads/uploads.module';
 
 @Module({
@@ -48,6 +49,7 @@ import { UploadsModule } from './uploads/uploads.module';
     CategoriesModule,
     OrdersModule,
     ProductsModule,
+    StorefrontModule,
     UploadsModule,
   ],
   controllers: [AppController],

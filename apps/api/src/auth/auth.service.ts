@@ -6,7 +6,7 @@ import { Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 import * as jwt from 'jsonwebtoken';
 
-import { AdminUser } from 'src/admin-user/admin-user.entity';
+import { AdminUser } from '../admin-user/admin-user.entity';
 
 @Injectable()
 export class AuthService {

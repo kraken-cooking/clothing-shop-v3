@@ -1,4 +1,4 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Param } from '@nestjs/common';
 
 import { CategoriesService } from './categories.service';
 
@@ -9,5 +9,10 @@ export class CategoriesController {
   @Get()
   findAll() {
     return this.categoriesService.findPublicAll();
+  }
+
+  @Get(':slug')
+  findOne(@Param('slug') slug: string) {
+    return this.categoriesService.findPublicOne(slug);
   }
 }

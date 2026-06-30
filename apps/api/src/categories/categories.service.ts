@@ -24,6 +24,11 @@ type PublicCategory = {
   id: string;
   slug: string;
   name: string;
+  productCount: number;
+};
+
+type ProductCountRow = {
+  productCount?: string | number;
 };
 
 @Injectable()
@@ -56,16 +61,37 @@ export class CategoriesService {
   }
 
   async findPublicAll() {
-    const categories = await this.categoryRepository.find({
-      where: {
-        isActive: true,
-      },
-      order: {
-        name: 'ASC',
-      },
-    });
+    const { entities, raw } = await this.categoryRepository
+      .createQueryBuilder('category')
+      .leftJoin('category.products', 'product', 'product.isActive = true')
+      .addSelect('COUNT(product.id)', 'productCount')
+      .where('category.isActive = true')
+      .groupBy('category.id')
+      .orderBy('category.name', 'ASC')
+      .getRawAndEntities<ProductCountRow>();
 
-    return categories.map((category) => this.toPublicCategory(category));
+    return entities.map((category, index) =>
+      this.toPublicCategory(category, Number(raw[index]?.productCount) || 0),
+    );
+  }
+
+  async findPublicOne(slug: string) {
+    const { entities, raw } = await this.categoryRepository
+      .createQueryBuilder('category')
+      .leftJoin('category.products', 'product', 'product.isActive = true')
+      .addSelect('COUNT(product.id)', 'productCount')
+      .where('category.isActive = true')
+      .andWhere('category.slug = :slug', { slug })
+      .groupBy('category.id')
+      .getRawAndEntities<ProductCountRow>();
+
+    const category = entities[0];
+
+    if (!category) {
+      throw new NotFoundException('Category not found');
+    }
+
+    return this.toPublicCategory(category, Number(raw[0]?.productCount) || 0);
   }
 
   async findOne(id: string) {
@@ -147,11 +173,15 @@ export class CategoriesService {
     return slug;
   }
 
-  private toPublicCategory(category: Category): PublicCategory {
+  private toPublicCategory(
+    category: Category,
+    productCount = 0,
+  ): PublicCategory {
     return {
       id: category.id,
       slug: category.slug,
       name: category.name,
+      productCount,
     };
   }
 }

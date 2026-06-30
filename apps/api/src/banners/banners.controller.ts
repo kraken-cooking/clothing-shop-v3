@@ -11,8 +11,8 @@ export class BannersController {
     return this.bannersService.findHomeBanners();
   }
 
-  @Get('category/:categoryId')
-  findCategoryBanners(@Param('categoryId') categoryId: string) {
-    return this.bannersService.findCategoryBanners(categoryId);
+  @Get('category/:category')
+  findCategoryBanners(@Param('category') category: string) {
+    return this.bannersService.findCategoryBanners(category);
   }
 }

@@ -1,5 +1,6 @@
-import { Controller, Get, Param } from '@nestjs/common';
+import { Controller, Get, Param, Query } from '@nestjs/common';
 
+import type { PublicProductQuery } from './products.service';
 import { ProductsService } from './products.service';
 
 @Controller('api/products')
@@ -7,8 +8,8 @@ export class ProductsController {
   constructor(private readonly productsService: ProductsService) {}
 
   @Get()
-  findAll() {
-    return this.productsService.findPublicAll();
+  findAll(@Query() query: PublicProductQuery) {
+    return this.productsService.findPublicAll(query);
   }
 
   @Get(':id')

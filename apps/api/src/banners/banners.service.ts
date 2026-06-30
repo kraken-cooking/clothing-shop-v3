@@ -83,23 +83,25 @@ export class BannersService {
     return banners.map((banner) => this.toPublicBanner(banner));
   }
 
-  async findCategoryBanners(categoryId: string) {
-    const banners = await this.bannerRepository.find({
-      where: {
+  async findCategoryBanners(category: string) {
+    const isUuid = this.isUuid(category);
+    const banners = await this.bannerRepository
+      .createQueryBuilder('banner')
+      .leftJoinAndSelect('banner.category', 'category')
+      .where('banner.placement = :placement', {
         placement: BannerPlacement.Category,
-        isActive: true,
-        category: {
-          id: categoryId,
-        },
-      },
-      relations: {
-        category: true,
-      },
-      order: {
-        priority: 'ASC',
-        createdAt: 'DESC',
-      },
-    });
+      })
+      .andWhere('banner.isActive = true')
+      .andWhere('category.isActive = true')
+      .andWhere(
+        isUuid
+          ? '(category.id = :category OR category.slug = :category)'
+          : 'category.slug = :category',
+        { category },
+      )
+      .orderBy('banner.priority', 'ASC')
+      .addOrderBy('banner.createdAt', 'DESC')
+      .getMany();
 
     return banners.map((banner) => this.toPublicBanner(banner));
   }
@@ -196,6 +198,12 @@ export class BannersService {
     if (!Object.values(BannerPlacement).includes(placement)) {
       throw new BadRequestException('Invalid banner placement');
     }
+  }
+
+  private isUuid(value: string) {
+    return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+      value,
+    );
   }
 
   private toPublicBanner(banner: Banner): PublicBanner {
