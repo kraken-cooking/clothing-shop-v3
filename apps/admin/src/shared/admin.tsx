@@ -63,6 +63,7 @@ export type Product = {
   colors: string[]
   sizes: string[]
   price: number
+  discountPercent: number
   stock: number
   isActive: boolean
 }
@@ -128,6 +129,7 @@ export const productSchema = z.object({
   colors: z.string().optional(),
   sizes: z.string().optional(),
   price: z.number().min(0),
+  discountPercent: z.number().int().min(0).max(100),
   stock: z.number().int().min(0),
   isActive: z.boolean(),
 })

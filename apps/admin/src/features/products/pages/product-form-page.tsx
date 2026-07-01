@@ -25,6 +25,7 @@ export function ProductFormPage({ token }: { token: string }) {
       colors: '',
       sizes: '',
       price: 0,
+      discountPercent: 0,
       stock: 0,
       isActive: true,
     },
@@ -48,6 +49,7 @@ export function ProductFormPage({ token }: { token: string }) {
             colors: product.colors.join(', '),
             sizes: product.sizes.join(', '),
             price: product.price,
+            discountPercent: product.discountPercent ?? 0,
             stock: product.stock,
             isActive: product.isActive,
           })

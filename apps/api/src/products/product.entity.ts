@@ -54,6 +54,9 @@ export class Product {
   price: number;
 
   @Column({ type: 'int', default: 0 })
+  discountPercent: number;
+
+  @Column({ type: 'int', default: 0 })
   stock: number;
 
   @Column({ default: true })

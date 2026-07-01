@@ -15,6 +15,8 @@ export type Product = {
   colors: string[]
   sizes: string[]
   price: number
+  originalPrice: number
+  discountPercent: number
   inStock: boolean
 }
 

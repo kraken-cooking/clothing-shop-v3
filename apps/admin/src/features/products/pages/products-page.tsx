@@ -55,7 +55,16 @@ export function ProductsPage({ token }: { token: string }) {
                   <strong>{product.title}</strong>
                 </TableCell>
                 <TableCell><IdentifierValue value={product.sku} /></TableCell>
-                <TableCell>{money(product.price)}</TableCell>
+                <TableCell>
+                  {product.discountPercent > 0 ? (
+                    <div className="stacked-cell">
+                      <span>{money(product.price)}</span>
+                      <StatusBadge tone="yellow">{product.discountPercent}% off</StatusBadge>
+                    </div>
+                  ) : (
+                    money(product.price)
+                  )}
+                </TableCell>
                 <TableCell>{product.stock}</TableCell>
                 <TableCell><StatusBadge tone={product.isActive ? 'green' : 'muted'}>{product.isActive ? 'Active' : 'Hidden'}</StatusBadge></TableCell>
                 <TableActionCell>

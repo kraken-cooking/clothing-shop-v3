@@ -14,6 +14,8 @@ import {
   PaginationQuery,
   PaginatedResult,
 } from '../common/pagination';
+import { OrderItem } from '../orders/order-item.entity';
+import { OrderStatus } from '../orders/order.entity';
 import { Product } from './product.entity';
 
 export type ProductInput = {
@@ -26,9 +28,12 @@ export type ProductInput = {
   colors?: string[];
   sizes?: string[];
   price: number;
+  discountPercent?: number;
   stock?: number;
   isActive?: boolean;
 };
+
+export type ProductCollection = 'sale' | 'best-seller';
 
 export type PublicProductQuery = PaginationQuery & {
   category?: string;
@@ -51,6 +56,8 @@ type PublicProduct = {
   colors: string[];
   sizes: string[];
   price: number;
+  originalPrice: number;
+  discountPercent: number;
   inStock: boolean;
 };
 
@@ -63,6 +70,8 @@ export class ProductsService {
     private readonly productRepository: Repository<Product>,
     @InjectRepository(Category)
     private readonly categoryRepository: Repository<Category>,
+    @InjectRepository(OrderItem)
+    private readonly orderItemRepository: Repository<OrderItem>,
   ) {}
 
   async findAll(query: PaginationQuery = {}) {
@@ -101,19 +110,7 @@ export class ProductsService {
       .skip(skip)
       .take(limit);
 
-    switch (sort) {
-      case 'price_asc':
-        builder.orderBy('product.price', 'ASC');
-        break;
-      case 'price_desc':
-        builder.orderBy('product.price', 'DESC');
-        break;
-      case 'reviews':
-      case 'newest':
-      default:
-        builder.orderBy('product.createdAt', 'DESC');
-        break;
-    }
+    this.applyPublicSort(builder, sort);
 
     if (search) {
       builder.andWhere(
@@ -144,6 +141,21 @@ export class ProductsService {
       page,
       limit,
     );
+  }
+
+  async findPublicCollection(
+    collection: ProductCollection,
+    query: PublicProductQuery = {},
+  ): Promise<PaginatedResult<PublicProductSummary>> {
+    if (collection === 'sale') {
+      return this.findPublicSale(query);
+    }
+
+    if (collection === 'best-seller') {
+      return this.findPublicBestSellers(query);
+    }
+
+    throw new BadRequestException('Invalid product collection');
   }
 
   async findPublicFeatured(limit = 8): Promise<PublicProductSummary[]> {
@@ -210,6 +222,7 @@ export class ProductsService {
       colors: input.colors ?? [],
       sizes: input.sizes ?? [],
       price: input.price,
+      discountPercent: this.normalizeDiscount(input.discountPercent),
       stock: input.stock ?? 0,
       isActive: input.isActive ?? true,
       categories: await this.loadCategories(input.categoryIds ?? []),
@@ -252,6 +265,10 @@ export class ProductsService {
 
     if (input.price !== undefined) {
       product.price = input.price;
+    }
+
+    if (input.discountPercent !== undefined) {
+      product.discountPercent = this.normalizeDiscount(input.discountPercent);
     }
 
     if (input.stock !== undefined) {
@@ -331,7 +348,181 @@ export class ProductsService {
     );
   }
 
+  private async findPublicSale(
+    query: PublicProductQuery = {},
+  ): Promise<PaginatedResult<PublicProductSummary>> {
+    const { page, limit, search, skip } = normalizePagination(query);
+    const sort = query.sort ?? 'newest';
+    const builder = this.productRepository
+      .createQueryBuilder('product')
+      .leftJoinAndSelect('product.categories', 'category')
+      .where('product.isActive = :isActive', { isActive: true })
+      .andWhere('product.discountPercent > 0')
+      .skip(skip)
+      .take(limit);
+
+    this.applyPublicSort(builder, sort);
+
+    if (search) {
+      builder.andWhere(
+        '(product.title ILIKE :search OR product.description ILIKE :search)',
+        {
+          search: `%${search}%`,
+        },
+      );
+    }
+
+    const [items, total] = await builder.getManyAndCount();
+
+    return paginated(
+      items.map((product) => this.toPublicProduct(product)),
+      total,
+      page,
+      limit,
+    );
+  }
+
+  private async findPublicBestSellers(
+    query: PublicProductQuery = {},
+  ): Promise<PaginatedResult<PublicProductSummary>> {
+    const { page, limit, search, skip } = normalizePagination(query);
+    const sort = query.sort ?? 'reviews';
+
+    if (sort !== 'reviews') {
+      const builder = this.productRepository
+        .createQueryBuilder('product')
+        .leftJoinAndSelect('product.categories', 'category')
+        .where('product.isActive = :isActive', { isActive: true })
+        .skip(skip)
+        .take(limit);
+
+      this.applyPublicSort(builder, sort);
+
+      if (search) {
+        builder.andWhere(
+          '(product.title ILIKE :search OR product.description ILIKE :search)',
+          {
+            search: `%${search}%`,
+          },
+        );
+      }
+
+      const [items, total] = await builder.getManyAndCount();
+
+      return paginated(
+        items.map((product) => this.toPublicProduct(product)),
+        total,
+        page,
+        limit,
+      );
+    }
+
+    const salesRows = await this.orderItemRepository
+      .createQueryBuilder('item')
+      .innerJoin('item.order', 'order')
+      .select('item.productId', 'productId')
+      .addSelect('SUM(item.quantity)', 'sold')
+      .where('order.status IN (:...statuses)', {
+        statuses: [OrderStatus.Confirmed, OrderStatus.Completed],
+      })
+      .groupBy('item.productId')
+      .orderBy('SUM(item.quantity)', 'DESC')
+      .getRawMany<{ productId: string; sold: string }>();
+
+    const productIds = salesRows.map((row) => row.productId);
+
+    if (!productIds.length) {
+      return this.findPublicAll({ ...query, sort: 'newest' });
+    }
+
+    const products = await this.productRepository.find({
+      where: {
+        id: In(productIds),
+        isActive: true,
+      },
+      relations: {
+        categories: true,
+      },
+    });
+    const productById = new Map(
+      products
+        .filter((product) => {
+          if (!search) {
+            return true;
+          }
+
+          const normalizedSearch = search.toLowerCase();
+
+          return (
+            product.title.toLowerCase().includes(normalizedSearch) ||
+            product.description.toLowerCase().includes(normalizedSearch)
+          );
+        })
+        .map((product) => [product.id, product]),
+    );
+    const ordered = productIds
+      .map((productId) => productById.get(productId))
+      .filter((product): product is Product => Boolean(product));
+    const items = ordered.slice(skip, skip + limit);
+
+    return paginated(
+      items.map((product) => this.toPublicProduct(product)),
+      ordered.length,
+      page,
+      limit,
+    );
+  }
+
+  private applyPublicSort(
+    builder: ReturnType<Repository<Product>['createQueryBuilder']>,
+    sort: PublicProductQuery['sort'],
+  ) {
+    switch (sort) {
+      case 'price_asc':
+        builder
+          .addSelect(
+            '(product.price * (1 - product.discountPercent / 100.0))',
+            'storefrontPrice',
+          )
+          .orderBy('storefrontPrice', 'ASC');
+        break;
+      case 'price_desc':
+        builder
+          .addSelect(
+            '(product.price * (1 - product.discountPercent / 100.0))',
+            'storefrontPrice',
+          )
+          .orderBy('storefrontPrice', 'DESC');
+        break;
+      case 'reviews':
+      case 'newest':
+      default:
+        builder.orderBy('product.createdAt', 'DESC');
+        break;
+    }
+  }
+
+  private normalizeDiscount(value?: number) {
+    if (value === undefined || Number.isNaN(value)) {
+      return 0;
+    }
+
+    return Math.min(Math.max(Math.round(value), 0), 100);
+  }
+
+  private salePrice(product: Product) {
+    const discountPercent = this.normalizeDiscount(product.discountPercent);
+
+    if (!discountPercent) {
+      return product.price;
+    }
+
+    return Number((product.price * (1 - discountPercent / 100)).toFixed(2));
+  }
+
   private toPublicProduct(product: Product): PublicProduct {
+    const discountPercent = this.normalizeDiscount(product.discountPercent);
+
     return {
       id: product.id,
       title: product.title,
@@ -347,7 +538,9 @@ export class ProductsService {
       description: product.description,
       colors: product.colors,
       sizes: product.sizes,
-      price: product.price,
+      price: this.salePrice(product),
+      originalPrice: product.price,
+      discountPercent,
       inStock: product.stock > 0,
     };
   }

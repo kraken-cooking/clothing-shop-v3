@@ -17,6 +17,7 @@ export type ProductPayload = {
   images: string[]
   isActive: boolean
   price: number
+  discountPercent: number
   sizes: string[]
   sku: string
   stock: number
@@ -53,6 +54,7 @@ export function ProductForm({
       colors: toCsv(values.colors || ''),
       sizes: toCsv(values.sizes || ''),
       price: values.price,
+      discountPercent: values.discountPercent,
       stock: values.stock,
       isActive: values.isActive,
     })
@@ -165,6 +167,30 @@ export function ProductForm({
                       type="number"
                       value={field.value}
                     />
+                    {fieldState.invalid ? <FieldError errors={[fieldState.error]} /> : null}
+                  </Field>
+                )}
+              />
+              <Controller
+                control={form.control}
+                name="discountPercent"
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    <FieldLabel htmlFor="product-form-discount">Sale discount</FieldLabel>
+                    <Input
+                      aria-invalid={fieldState.invalid}
+                      id="product-form-discount"
+                      max="100"
+                      min="0"
+                      onBlur={field.onBlur}
+                      onChange={(event) => field.onChange(event.target.valueAsNumber)}
+                      ref={field.ref}
+                      type="number"
+                      value={field.value}
+                    />
+                    <FieldDescription>
+                      Percent off for the Sale collection. Use 0 for no sale.
+                    </FieldDescription>
                     {fieldState.invalid ? <FieldError errors={[fieldState.error]} /> : null}
                   </Field>
                 )}

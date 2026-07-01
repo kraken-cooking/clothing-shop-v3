@@ -4,6 +4,7 @@ import { useParams, useSearchParams } from 'react-router-dom'
 import {
   getCategory,
   getCategoryBanners,
+  getProductCollection,
   getProducts,
 } from '../../shared/api/storefront-api'
 import type {
@@ -24,6 +25,22 @@ type CategoryState = {
 }
 
 type ProductSort = 'newest' | 'price_asc' | 'price_desc' | 'reviews'
+type ProductCollection = 'sale' | 'best-seller'
+
+const collectionMeta: Record<ProductCollection, Omit<Category, 'productCount'>> = {
+  'best-seller': {
+    id: 'best-seller',
+    slug: 'best-seller',
+    name: 'Best Seller',
+    description: 'Popular items ranked automatically from customer orders.',
+  },
+  sale: {
+    id: 'sale',
+    slug: 'sale',
+    name: 'Sale',
+    description: 'Selected items with active product discounts.',
+  },
+}
 
 const sortLinks = [
   { label: 'New arrivals', value: 'newest' },
@@ -36,6 +53,10 @@ function isProductSort(value: string | null): value is ProductSort {
   return sortLinks.some((sortLink) => sortLink.value === value)
 }
 
+function isProductCollection(value: string): value is ProductCollection {
+  return value === 'sale' || value === 'best-seller'
+}
+
 export function CategoryPage() {
   const { slug = '' } = useParams()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -44,19 +65,35 @@ export function CategoryPage() {
     'loading',
   )
   const sortParam = searchParams.get('sort')
-  const sort: ProductSort = isProductSort(sortParam) ? sortParam : 'newest'
+  const isCollection = isProductCollection(slug)
+  const defaultSort: ProductSort = slug === 'best-seller' ? 'reviews' : 'newest'
+  const sort: ProductSort = isProductSort(sortParam) ? sortParam : defaultSort
 
   useEffect(() => {
     let ignore = false
+    const loadData = isProductCollection(slug)
+      ? getProductCollection(slug, { limit: 12, sort }).then((products) => ({
+          category: {
+            ...collectionMeta[slug],
+            productCount: products.total,
+          },
+          banners: [],
+          products,
+        }))
+      : Promise.all([
+          getCategory(slug),
+          getCategoryBanners(slug),
+          getProducts({ category: slug, limit: 12, sort }),
+        ]).then(([category, banners, products]) => ({
+          category,
+          banners,
+          products,
+        }))
 
-    Promise.all([
-      getCategory(slug),
-      getCategoryBanners(slug),
-      getProducts({ category: slug, limit: 12, sort }),
-    ])
-      .then(([category, banners, products]) => {
+    loadData
+      .then((nextData) => {
         if (!ignore) {
-          setData({ category, banners, products })
+          setData(nextData)
           setStatus('ready')
         }
       })
@@ -74,7 +111,7 @@ export function CategoryPage() {
   function applySort(nextSort: ProductSort) {
     const next = new URLSearchParams(searchParams)
 
-    if (nextSort === 'newest') {
+    if (nextSort === defaultSort) {
       next.delete('sort')
     } else {
       next.set('sort', nextSort)
@@ -105,7 +142,7 @@ export function CategoryPage() {
     <div className="category-page">
       <PageBanner banners={banners} />
 
-      {bestSellerProducts.length ? (
+      {!isCollection && bestSellerProducts.length ? (
         <section className="category-best-seller">
           <div className="section-heading">
             <span>Best seller</span>

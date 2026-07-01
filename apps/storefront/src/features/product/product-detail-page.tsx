@@ -111,7 +111,15 @@ export function ProductDetailPage() {
       <section className="product-purchase-panel">
         <Link to="/products">Shop</Link>
         <h1>{product.title}</h1>
-        <strong>{formatCurrency(product.price)}</strong>
+        <div className="product-detail-price">
+          <strong>{formatCurrency(product.price)}</strong>
+          {product.discountPercent > 0 ? (
+            <>
+              <s>{formatCurrency(product.originalPrice)}</s>
+              <span>{product.discountPercent}% off</span>
+            </>
+          ) : null}
+        </div>
         <p>{product.inStock ? 'Available for order' : 'Currently sold out'}</p>
 
         {product.colors.length ? (

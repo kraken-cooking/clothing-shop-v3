@@ -10,6 +10,7 @@ type ProductCardProps = {
 
 export function ProductCard({ product }: ProductCardProps) {
   const image = imageUrl(product.images[0])
+  const isSale = product.discountPercent > 0
 
   return (
     <article className="product-card">
@@ -36,6 +37,12 @@ export function ProductCard({ product }: ProductCardProps) {
         </Link>
         <div className="product-price-row">
           <strong>{formatCurrency(product.price)}</strong>
+          {isSale ? (
+            <>
+              <s>{formatCurrency(product.originalPrice)}</s>
+              <span className="sale-label">{product.discountPercent}% off</span>
+            </>
+          ) : null}
           {!product.inStock ? <span>Sold out</span> : null}
         </div>
       </div>

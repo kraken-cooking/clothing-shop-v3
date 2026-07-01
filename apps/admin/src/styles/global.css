@@ -432,6 +432,12 @@ textarea {
   gap: 14px;
 }
 
+.stacked-cell {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+}
+
 .checkbox-row {
   grid-template-columns: auto 1fr;
   justify-content: start;

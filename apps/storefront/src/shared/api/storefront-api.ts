@@ -45,6 +45,30 @@ export function getProducts(params: {
   return apiRequest<PaginatedResponse<Product>>(`/api/products${suffix}`)
 }
 
+export function getProductCollection(
+  collection: 'sale' | 'best-seller',
+  params: {
+    page?: number
+    limit?: number
+    search?: string
+    sort?: 'newest' | 'price_asc' | 'price_desc' | 'reviews'
+  } = {},
+) {
+  const search = new URLSearchParams()
+
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && String(value).trim()) {
+      search.set(key, String(value))
+    }
+  })
+
+  const suffix = search.toString() ? `?${search.toString()}` : ''
+
+  return apiRequest<PaginatedResponse<Product>>(
+    `/api/products/collections/${collection}${suffix}`,
+  )
+}
+
 export function getProduct(id: string) {
   return apiRequest<Product>(`/api/products/${id}`)
 }

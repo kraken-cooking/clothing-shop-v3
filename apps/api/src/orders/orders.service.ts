@@ -127,7 +127,7 @@ export class OrdersService {
         quantity: item.quantity,
         color: item.color ?? '',
         size: item.size ?? '',
-        unitPrice: product.price,
+        unitPrice: this.salePrice(product),
       } satisfies Partial<OrderItem>;
     });
 
@@ -194,5 +194,18 @@ export class OrdersService {
     if (!Object.values(OrderStatus).includes(status)) {
       throw new BadRequestException('Invalid order status');
     }
+  }
+
+  private salePrice(product: Product) {
+    const discountPercent = Math.min(
+      Math.max(Math.round(product.discountPercent ?? 0), 0),
+      100,
+    );
+
+    if (!discountPercent) {
+      return product.price;
+    }
+
+    return Number((product.price * (1 - discountPercent / 100)).toFixed(2));
   }
 }
