@@ -6,6 +6,7 @@ import { Button } from '@/shared/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/shared/components/ui/card'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/shared/components/ui/field'
 import { Input } from '@/shared/components/ui/input'
+import { Textarea } from '@/shared/components/ui/textarea'
 
 type CategoryFormProps = {
   form: UseFormReturn<CategoryFormValues>
@@ -59,6 +60,26 @@ export function CategoryForm({ form, isSaving, onSubmit }: CategoryFormProps) {
                   />
                   <FieldDescription>
                     Used as the category code in tables and storefront URLs.
+                  </FieldDescription>
+                  {fieldState.invalid ? <FieldError errors={[fieldState.error]} /> : null}
+                </Field>
+              )}
+            />
+            <Controller
+              control={form.control}
+              name="description"
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor="category-form-description">Description</FieldLabel>
+                  <Textarea
+                    {...field}
+                    aria-invalid={fieldState.invalid}
+                    id="category-form-description"
+                    placeholder="A short line for the storefront category header."
+                    rows={3}
+                  />
+                  <FieldDescription>
+                    Keep this compact so it reads well on category pages.
                   </FieldDescription>
                   {fieldState.invalid ? <FieldError errors={[fieldState.error]} /> : null}
                 </Field>

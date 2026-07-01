@@ -38,6 +38,7 @@ type PublicCategory = {
   id: string;
   slug: string;
   name: string;
+  description: string;
 };
 
 type PublicProduct = {
@@ -325,6 +326,7 @@ export class ProductsService {
           id: category.id,
           slug: category.slug,
           name: category.name,
+          description: category.description,
         })),
       images: product.images,
       description: product.description,

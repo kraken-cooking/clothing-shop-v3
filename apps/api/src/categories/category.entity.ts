@@ -20,6 +20,9 @@ export class Category {
   @Column()
   name: string;
 
+  @Column({ default: '' })
+  description: string;
+
   @Column({ default: true })
   isActive: boolean;
 

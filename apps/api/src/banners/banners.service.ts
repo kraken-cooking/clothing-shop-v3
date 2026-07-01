@@ -32,6 +32,7 @@ type PublicBanner = {
     id: string;
     slug: string;
     name: string;
+    description: string;
   } | null;
 };
 
@@ -217,6 +218,7 @@ export class BannersService {
             id: banner.category.id,
             slug: banner.category.slug,
             name: banner.category.name,
+            description: banner.category.description,
           }
         : null,
     };

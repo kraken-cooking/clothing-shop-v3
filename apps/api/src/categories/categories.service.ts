@@ -17,6 +17,7 @@ import { Category } from './category.entity';
 export type CategoryInput = {
   name: string;
   slug?: string;
+  description?: string;
   isActive?: boolean;
 };
 
@@ -24,6 +25,7 @@ type PublicCategory = {
   id: string;
   slug: string;
   name: string;
+  description: string;
   productCount: number;
 };
 
@@ -48,7 +50,7 @@ export class CategoriesService {
 
     if (search) {
       builder.where(
-        '(category.name ILIKE :search OR category.slug ILIKE :search)',
+        '(category.name ILIKE :search OR category.slug ILIKE :search OR category.description ILIKE :search)',
         {
           search: `%${search}%`,
         },
@@ -113,6 +115,7 @@ export class CategoriesService {
     const category = this.categoryRepository.create({
       name: input.name,
       slug,
+      description: input.description?.trim() ?? '',
       isActive: input.isActive ?? true,
     });
 
@@ -130,6 +133,10 @@ export class CategoriesService {
       const slug = this.toSlug(input.slug);
       await this.ensureSlugAvailable(slug, id);
       category.slug = slug;
+    }
+
+    if (input.description !== undefined) {
+      category.description = input.description.trim();
     }
 
     if (input.isActive !== undefined) {
@@ -181,6 +188,7 @@ export class CategoriesService {
       id: category.id,
       slug: category.slug,
       name: category.name,
+      description: category.description,
       productCount,
     };
   }

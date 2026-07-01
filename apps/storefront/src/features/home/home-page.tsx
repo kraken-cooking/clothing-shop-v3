@@ -70,10 +70,18 @@ export function HomePage() {
       </section>
 
       <section className="category-strip" aria-label="Featured categories">
+        <Link to="/category/sale">
+          <strong>Sale</strong>
+          <span>Selected markdowns and last-chance pieces</span>
+        </Link>
+        <Link to="/category/best-seller">
+          <strong>Best Seller</strong>
+          <span>The pieces customers return to most</span>
+        </Link>
         {data.categories.map((category) => (
           <Link key={category.id} to={`/category/${category.slug}`}>
             <strong>{category.name}</strong>
-            <span>{category.productCount} items</span>
+            <span>{category.description || `${category.productCount} items`}</span>
           </Link>
         ))}
       </section>

@@ -16,6 +16,7 @@ export function CategoryFormPage({ token }: { token: string }) {
     defaultValues: {
       name: '',
       slug: '',
+      description: '',
       isActive: true,
     },
   })
@@ -57,7 +58,7 @@ export function CategoryFormPage({ token }: { token: string }) {
   return (
     <>
       <PageHeader
-        description="Create or update a category name, slug, and active state."
+        description="Create or update a category name, short description, slug, and active state."
         eyebrow="Catalog"
         title={id ? 'Edit category' : 'Add category'}
       />

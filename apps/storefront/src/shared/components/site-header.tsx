@@ -63,7 +63,8 @@ export function SiteHeader() {
         </Link>
       </div>
       <nav className="category-nav" aria-label="Main navigation">
-        <NavLink to="/products">All</NavLink>
+        <NavLink to="/category/sale">Sale</NavLink>
+        <NavLink to="/category/best-seller">Best Seller</NavLink>
         {categories.map((category) => (
           <NavLink key={category.id} to={`/category/${category.slug}`}>
             {category.name}

@@ -39,6 +39,7 @@ export type Category = {
   id: string
   slug: string
   name: string
+  description: string
   isActive: boolean
 }
 
@@ -104,6 +105,7 @@ export type UploadResponse = {
 export const categorySchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters'),
   slug: z.string().optional(),
+  description: z.string().max(180, 'Description must be 180 characters or less').optional(),
   isActive: z.boolean(),
 })
 
