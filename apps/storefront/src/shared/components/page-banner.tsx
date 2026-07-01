@@ -55,7 +55,7 @@ export function PageBanner({ banners }: PageBannerProps) {
   }, [hasMultipleSlides, slides.length])
 
   if (!slides.length) {
-    return <section className="page-banner" aria-hidden="true" />
+    return <section className="page-banner page-banner-empty" aria-hidden="true" />
   }
 
   function showPrevious() {

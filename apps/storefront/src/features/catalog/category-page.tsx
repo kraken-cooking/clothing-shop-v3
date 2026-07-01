@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 
 import {
   getCategory,
@@ -23,42 +23,28 @@ type CategoryState = {
   products: PaginatedResponse<Product>
 }
 
-const slowandCategoryPaths: Record<string, string> = {
-  'best-seller': 'best/66',
-  bottom: 'bottom/26',
-  knit: 'knit/193',
-  made: 'made/82',
-  new: 'new/122',
-  sale: '라스트찬스/111',
-  shirt: 'shirt/197',
-  top: 'top/25',
-}
+type ProductSort = 'newest' | 'price_asc' | 'price_desc' | 'reviews'
 
 const sortLinks = [
-  { label: '신상품', method: 5 },
-  { label: '낮은가격', method: 3 },
-  { label: '높은가격', method: 4 },
-  { label: '사용후기', method: 7 },
-]
+  { label: 'New arrivals', value: 'newest' },
+  { label: 'Low price', value: 'price_asc' },
+  { label: 'High price', value: 'price_desc' },
+  { label: 'Reviews', value: 'reviews' },
+] satisfies { label: string; value: ProductSort }[]
 
-function getSortHref(slug: string, method: number) {
-  const categoryPath = slowandCategoryPaths[slug]
-
-  if (!categoryPath) {
-    return null
-  }
-
-  const categoryNumber = categoryPath.split('/').at(-1)
-
-  return `https://slowand.com/category/${categoryPath}/?cate_no=${categoryNumber}&sort_method=${method}#Product_ListMenu`
+function isProductSort(value: string | null): value is ProductSort {
+  return sortLinks.some((sortLink) => sortLink.value === value)
 }
 
 export function CategoryPage() {
   const { slug = '' } = useParams()
+  const [searchParams, setSearchParams] = useSearchParams()
   const [data, setData] = useState<CategoryState | null>(null)
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>(
     'loading',
   )
+  const sortParam = searchParams.get('sort')
+  const sort: ProductSort = isProductSort(sortParam) ? sortParam : 'newest'
 
   useEffect(() => {
     let ignore = false
@@ -66,7 +52,7 @@ export function CategoryPage() {
     Promise.all([
       getCategory(slug),
       getCategoryBanners(slug),
-      getProducts({ category: slug, limit: 12 }),
+      getProducts({ category: slug, limit: 12, sort }),
     ])
       .then(([category, banners, products]) => {
         if (!ignore) {
@@ -83,7 +69,19 @@ export function CategoryPage() {
     return () => {
       ignore = true
     }
-  }, [slug])
+  }, [slug, sort])
+
+  function applySort(nextSort: ProductSort) {
+    const next = new URLSearchParams(searchParams)
+
+    if (nextSort === 'newest') {
+      next.delete('sort')
+    } else {
+      next.set('sort', nextSort)
+    }
+
+    setSearchParams(next)
+  }
 
   if (status === 'loading') {
     return <EmptyState title="Loading category" message="Curating the shelf." />
@@ -107,14 +105,6 @@ export function CategoryPage() {
     <div className="category-page">
       <PageBanner banners={banners} />
 
-      <section className="category-hero">
-        <div>
-          <span>{data.category.productCount} items</span>
-          <h1>{data.category.name}</h1>
-          {data.category.description ? <p>{data.category.description}</p> : null}
-        </div>
-      </section>
-
       {bestSellerProducts.length ? (
         <section className="category-best-seller">
           <div className="section-heading">
@@ -136,13 +126,19 @@ export function CategoryPage() {
           <h2>{data.category.name}</h2>
           <nav className="category-sort-links" aria-label="Category sorting">
             {sortLinks.map((sortLink) => {
-              const href = getSortHref(data.category.slug, sortLink.method)
+              const isActive = sortLink.value === sort
 
-              return href ? (
-                <a href={href} key={sortLink.method}>
+              return (
+                <button
+                  className={isActive ? 'active' : undefined}
+                  type="button"
+                  key={sortLink.value}
+                  onClick={() => applySort(sortLink.value)}
+                  aria-current={isActive ? 'true' : undefined}
+                >
                   {sortLink.label}
-                </a>
-              ) : null
+                </button>
+              )
             })}
           </nav>
         </header>

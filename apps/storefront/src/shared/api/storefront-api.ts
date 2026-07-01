@@ -30,6 +30,7 @@ export function getProducts(params: {
   limit?: number
   search?: string
   category?: string
+  sort?: 'newest' | 'price_asc' | 'price_desc' | 'reviews'
 } = {}) {
   const search = new URLSearchParams()
 

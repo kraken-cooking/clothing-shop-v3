@@ -187,6 +187,14 @@ img {
   background: var(--soft);
 }
 
+.page-banner-empty {
+  height: 0;
+  min-height: 0;
+  max-height: 0;
+  aspect-ratio: auto;
+  background: transparent;
+}
+
 .page-banner-track {
   display: flex;
   height: 100%;
@@ -271,7 +279,6 @@ img {
 .hero-copy span,
 .section-heading span,
 .page-heading span,
-.category-hero span,
 .cart-summary > span,
 .checkout-summary > span,
 .confirmation-page > span {
@@ -284,7 +291,6 @@ img {
 
 .hero-copy h1,
 .page-heading h1,
-.category-hero h1,
 .confirmation-page h1 {
   max-width: 660px;
   margin: 18px 0;
@@ -295,7 +301,6 @@ img {
 }
 
 .hero-copy p,
-.category-hero p,
 .confirmation-page p {
   max-width: 460px;
   margin: 0 0 28px;
@@ -463,21 +468,6 @@ img {
   text-decoration: underline;
 }
 
-.category-hero {
-  min-height: 260px;
-  margin-bottom: 42px;
-  border: 1px solid var(--line);
-  background: var(--paper);
-}
-
-.category-hero > div {
-  padding: 48px 54px;
-}
-
-.category-hero h1 {
-  font-size: 44px;
-}
-
 .category-best-seller {
   margin-bottom: 72px;
 }
@@ -526,7 +516,16 @@ img {
   font-size: 13px;
 }
 
-.category-sort-links a:hover {
+.category-sort-links button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  font: inherit;
+}
+
+.category-sort-links button.active,
+.category-sort-links button:hover {
   color: var(--ink);
   text-decoration: underline;
 }

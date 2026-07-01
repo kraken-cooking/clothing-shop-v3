@@ -32,6 +32,7 @@ export type ProductInput = {
 
 export type PublicProductQuery = PaginationQuery & {
   category?: string;
+  sort?: 'newest' | 'price_asc' | 'price_desc' | 'reviews';
 };
 
 type PublicCategory = {
@@ -92,13 +93,27 @@ export class ProductsService {
   ): Promise<PaginatedResult<PublicProductSummary>> {
     const { page, limit, search, skip } = normalizePagination(query);
     const category = query.category?.trim();
+    const sort = query.sort ?? 'newest';
     const builder = this.productRepository
       .createQueryBuilder('product')
       .leftJoinAndSelect('product.categories', 'category')
       .where('product.isActive = :isActive', { isActive: true })
-      .orderBy('product.createdAt', 'DESC')
       .skip(skip)
       .take(limit);
+
+    switch (sort) {
+      case 'price_asc':
+        builder.orderBy('product.price', 'ASC');
+        break;
+      case 'price_desc':
+        builder.orderBy('product.price', 'DESC');
+        break;
+      case 'reviews':
+      case 'newest':
+      default:
+        builder.orderBy('product.createdAt', 'DESC');
+        break;
+    }
 
     if (search) {
       builder.andWhere(
