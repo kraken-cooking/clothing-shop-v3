@@ -501,7 +501,6 @@ img {
   align-items: end;
   gap: 24px;
   margin-bottom: 26px;
-  border-top: 1px solid var(--line);
   padding-top: 28px;
 }
 

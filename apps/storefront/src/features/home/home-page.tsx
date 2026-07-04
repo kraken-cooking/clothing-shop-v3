@@ -55,37 +55,6 @@ export function HomePage() {
     <div className="home-page">
       {banners.length ? <PageBanner banners={banners} /> : null}
 
-      <section className="hero-section hero-section-compact">
-        <div className="hero-copy">
-          <span>New season edit</span>
-          <h1>Daily pieces with a soft rhythm</h1>
-          <p>
-            Practical silhouettes, calm colors, and easy layers for everyday
-            dressing.
-          </p>
-          <Link className="button button-dark" to="/products">
-            Shop all
-          </Link>
-        </div>
-      </section>
-
-      <section className="category-strip" aria-label="Featured categories">
-        <Link to="/category/sale">
-          <strong>Sale</strong>
-          <span>Selected markdowns and last-chance pieces</span>
-        </Link>
-        <Link to="/category/best-seller">
-          <strong>Best Seller</strong>
-          <span>The pieces customers return to most</span>
-        </Link>
-        {data.categories.map((category) => (
-          <Link key={category.id} to={`/category/${category.slug}`}>
-            <strong>{category.name}</strong>
-            <span>{category.description || `${category.productCount} items`}</span>
-          </Link>
-        ))}
-      </section>
-
       <section className="product-section">
         <div className="section-heading">
           <span>Most loved now</span>
