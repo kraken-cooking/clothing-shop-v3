@@ -1,4 +1,4 @@
-import { Boxes, Component, GalleryHorizontalEnd, LayoutDashboard, LogOut, PackagePlus, ShoppingBag, Tags } from 'lucide-react'
+import { Boxes, Component, GalleryHorizontalEnd, LayoutDashboard, LogOut, Newspaper, PackagePlus, ShoppingBag, Tags } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { Button } from '@/shared/components/ui/button'
@@ -25,6 +25,7 @@ export function AdminShell({ onLogout }: AdminShellProps) {
           <SidebarLink icon={<PackagePlus size={18} />} label="Products" to="/products" />
           <SidebarLink icon={<Tags size={18} />} label="Categories" to="/categories" />
           <SidebarLink icon={<GalleryHorizontalEnd size={18} />} label="Banners" to="/banners" />
+          <SidebarLink icon={<Newspaper size={18} />} label="Community" to="/community" />
           <SidebarLink icon={<Boxes size={18} />} label="Orders" to="/orders" />
           <SidebarLink icon={<Component size={18} />} label="Components" to="/components" />
         </nav>

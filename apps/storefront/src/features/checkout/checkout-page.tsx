@@ -111,13 +111,28 @@ export function CheckoutPage() {
               className="checkout-line"
               key={`${item.productId}-${item.color}-${item.size}`}
             >
-              <span>
-                {item.title}
+              <div className="checkout-line-details">
+                <strong>{item.title}</strong>
+                <div className="checkout-line-meta">
+                  {item.color ? (
+                    <span className="checkout-line-color">
+                      <span
+                        aria-hidden="true"
+                        style={{ backgroundColor: item.color }}
+                      />
+                      Color: {item.color}
+                    </span>
+                  ) : null}
+                  {item.size ? <span>Size: {item.size}</span> : null}
+                </div>
                 <small>
-                  {item.quantity} x {formatCurrency(item.price)}
+                  {item.quantity} x {formatCurrency(item.price)} each
                 </small>
-              </span>
-              <strong>{formatCurrency(item.price * item.quantity)}</strong>
+              </div>
+              <div className="checkout-line-price">
+                <span>{formatCurrency(item.price)}</span>
+                <strong>{formatCurrency(item.price * item.quantity)}</strong>
+              </div>
             </div>
           ))}
           <div className="checkout-total">

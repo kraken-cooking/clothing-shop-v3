@@ -1,62 +1,13 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
+import { getCommunityPosts } from '../../shared/api/storefront-api'
+import type { CommunityPost } from '../../shared/api/types'
 import { CommunityNav } from './community-nav'
 
 const filters = ['All', 'News', 'Notice', 'Q&A'] as const
 
 type Filter = (typeof filters)[number]
-
-const posts = [
-  {
-    id: 1,
-    type: 'News',
-    title: 'Summer linen edit is now live',
-    date: '2026.06.30',
-    body: 'A lighter edit of linen shirts, soft trousers, and easy tees has arrived for warmer days.',
-  },
-  {
-    id: 2,
-    type: 'News',
-    title: 'Showroom styling notes for July',
-    date: '2026.06.28',
-    body: 'Our next showroom display focuses on pale denim, washed cotton, and low-maintenance travel layers.',
-  },
-  {
-    id: 3,
-    type: 'Notice',
-    title: 'Holiday shipping schedule',
-    date: '2026.06.25',
-    body: 'Orders placed during holiday periods may need one extra business day before pickup.',
-  },
-  {
-    id: 4,
-    type: 'Notice',
-    title: 'Member benefit reminder',
-    date: '2026.06.21',
-    body: 'Registered members can save favorite items, review order history, and receive early restock notes.',
-  },
-  {
-    id: 5,
-    type: 'Q&A',
-    title: 'When are new products updated?',
-    date: '2026.06.18',
-    body: 'New arrivals are usually added on weekday mornings, with small restocks posted as soon as inventory is confirmed.',
-  },
-  {
-    id: 6,
-    type: 'Q&A',
-    title: 'Can I change my address before shipping?',
-    date: '2026.06.15',
-    body: 'Address changes are possible before fulfillment starts. Contact customer care as early as possible after ordering.',
-  },
-] satisfies Array<{
-  id: number
-  type: Filter
-  title: string
-  date: string
-  body: string
-}>
 
 function getInitialFilter(section: string | null): Filter {
   if (section === 'all') {
@@ -74,12 +25,66 @@ function getInitialFilter(section: string | null): Filter {
   return 'News'
 }
 
+function getTypeParam(filter: Filter) {
+  if (filter === 'Notice') {
+    return 'notice'
+  }
+
+  if (filter === 'Q&A') {
+    return 'qa'
+  }
+
+  if (filter === 'News') {
+    return 'news'
+  }
+
+  return undefined
+}
+
+function getPostTypeLabel(type: CommunityPost['type']) {
+  return type === 'qa' ? 'Q&A' : type.toUpperCase()
+}
+
+function formatPostDate(value: string) {
+  return value.slice(0, 10).replaceAll('-', '.')
+}
+
 export function CommunityPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const section = searchParams.get('section')
   const activeFilter = getInitialFilter(section)
+  const [posts, setPosts] = useState<CommunityPost[]>([])
   const [search, setSearch] = useState('')
-  const [openPostId, setOpenPostId] = useState(posts[0].id)
+  const [openPostId, setOpenPostId] = useState('')
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>(
+    'loading',
+  )
+
+  useEffect(() => {
+    let ignore = false
+
+    getCommunityPosts({
+      search,
+      type: getTypeParam(activeFilter),
+    })
+      .then((items) => {
+        if (!ignore) {
+          setPosts(items)
+          setOpenPostId(items[0]?.id ?? '')
+          setStatus('ready')
+        }
+      })
+      .catch(() => {
+        if (!ignore) {
+          setPosts([])
+          setStatus('error')
+        }
+      })
+
+    return () => {
+      ignore = true
+    }
+  }, [activeFilter, search])
 
   function handleFilter(filter: Filter) {
     if (filter === 'News') {
@@ -95,20 +100,17 @@ export function CommunityPage() {
     setSearchParams({ section: filter === 'Notice' ? 'notice' : 'qa' })
   }
 
-  const visiblePosts = useMemo(() => {
-    const query = search.trim().toLowerCase()
+  const boardMessage = useMemo(() => {
+    if (status === 'loading') {
+      return 'Loading community posts.'
+    }
 
-    return posts.filter((post) => {
-      const matchesFilter =
-        activeFilter === 'All' || post.type === activeFilter
-      const matchesSearch =
-        !query ||
-        post.title.toLowerCase().includes(query) ||
-        post.body.toLowerCase().includes(query)
+    if (status === 'error') {
+      return 'Community posts could not be loaded.'
+    }
 
-      return matchesFilter && matchesSearch
-    })
-  }, [activeFilter, search])
+    return posts.length ? '' : 'No community posts yet.'
+  }, [posts.length, status])
 
   return (
     <div className="community-page">
@@ -143,19 +145,24 @@ export function CommunityPage() {
       </section>
 
       <section className="community-board" aria-label="Community board posts">
-        {visiblePosts.map((post) => (
+        {boardMessage ? (
+          <p className="community-board-message">{boardMessage}</p>
+        ) : null}
+        {posts.map((post) => (
           <article key={post.id} className="community-post">
             <button
               type="button"
               onClick={() =>
                 setOpenPostId((current) =>
-                  current === post.id ? 0 : post.id,
+                  current === post.id ? '' : post.id,
                 )
               }
             >
-              <b>{post.type}</b>
+              <b>{getPostTypeLabel(post.type)}</b>
               <span>{post.title}</span>
-              <time dateTime={post.date.replaceAll('.', '-')}>{post.date}</time>
+              <time dateTime={post.publishedAt}>
+                {formatPostDate(post.publishedAt)}
+              </time>
             </button>
             {openPostId === post.id ? <p>{post.body}</p> : null}
           </article>

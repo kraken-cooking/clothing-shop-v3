@@ -2,6 +2,7 @@ import { apiRequest } from './client'
 import type {
   Banner,
   Category,
+  CommunityPost,
   CreateOrderPayload,
   OrderConfirmation,
   PaginatedResponse,
@@ -23,6 +24,23 @@ export function getCategory(slug: string) {
 
 export function getCategoryBanners(slug: string) {
   return apiRequest<Banner[]>(`/api/banners/category/${slug}`)
+}
+
+export function getCommunityPosts(params: {
+  search?: string
+  type?: 'news' | 'notice' | 'qa'
+} = {}) {
+  const search = new URLSearchParams()
+
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && String(value).trim()) {
+      search.set(key, String(value))
+    }
+  })
+
+  const suffix = search.toString() ? `?${search.toString()}` : ''
+
+  return apiRequest<CommunityPost[]>(`/api/community${suffix}`)
 }
 
 export function getProducts(params: {

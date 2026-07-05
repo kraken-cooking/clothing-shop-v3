@@ -28,6 +28,14 @@ export type Banner = {
   category: Category | null
 }
 
+export type CommunityPost = {
+  id: string
+  title: string
+  body: string
+  type: 'news' | 'notice' | 'qa'
+  publishedAt: string
+}
+
 export type PaginatedResponse<T> = {
   items: T[]
   total: number

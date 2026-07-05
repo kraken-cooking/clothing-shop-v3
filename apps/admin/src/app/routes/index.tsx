@@ -25,6 +25,12 @@ const BannersPage = lazy(async () => ({
 const BannerFormPage = lazy(async () => ({
   default: (await import('@/features/banners/pages')).BannerFormPage,
 }))
+const CommunityPage = lazy(async () => ({
+  default: (await import('@/features/community/pages')).CommunityPage,
+}))
+const CommunityFormPage = lazy(async () => ({
+  default: (await import('@/features/community/pages')).CommunityFormPage,
+}))
 const OrdersPage = lazy(async () => ({
   default: (await import('@/features/orders/pages')).OrdersPage,
 }))
@@ -99,6 +105,18 @@ export function createAdminRouter({ onLogin, onLogout, token }: CreateAdminRoute
         {
           element: withRouteFallback(<BannerFormPage token={token} />),
           path: 'banners/edit/:id',
+        },
+        {
+          element: withRouteFallback(<CommunityPage token={token} />),
+          path: 'community',
+        },
+        {
+          element: withRouteFallback(<CommunityFormPage token={token} />),
+          path: 'community/add',
+        },
+        {
+          element: withRouteFallback(<CommunityFormPage token={token} />),
+          path: 'community/edit/:id',
         },
         {
           element: withRouteFallback(<OrdersPage token={token} />),

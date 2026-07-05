@@ -10,6 +10,7 @@ import { AdminUserModule } from './admin-user/admin-user.module';
 import { AuthModule } from './auth/auth.module';
 import { BannersModule } from './banners/banners.module';
 import { CategoriesModule } from './categories/categories.module';
+import { CommunityModule } from './community/community.module';
 import { OrdersModule } from './orders/orders.module';
 import { ProductsModule } from './products/products.module';
 import { StorefrontModule } from './storefront/storefront.module';
@@ -47,6 +48,7 @@ import { UploadsModule } from './uploads/uploads.module';
     AuthModule,
     BannersModule,
     CategoriesModule,
+    CommunityModule,
     OrdersModule,
     ProductsModule,
     StorefrontModule,

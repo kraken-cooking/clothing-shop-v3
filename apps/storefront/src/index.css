@@ -180,8 +180,7 @@ img {
   position: relative;
   width: 100vw;
   aspect-ratio: 1920 / 430;
-  min-height: 300px;
-  max-height: 440px;
+  min-height: 500px;
   margin: 0 calc(50% - 50vw) 56px;
   overflow: hidden;
   background: var(--soft);
@@ -566,10 +565,15 @@ img {
   border: 1px solid transparent;
   padding: 0;
   background: transparent;
+  transition:
+    border-color 160ms ease,
+    opacity 160ms ease;
 }
 
+.gallery-thumbs button:hover,
 .gallery-thumbs button.active {
   border-color: var(--ink);
+  opacity: 0.9;
 }
 
 .gallery-thumbs img {
@@ -652,14 +656,28 @@ img {
   align-items: center;
   gap: 7px;
   border: 1px solid var(--line);
-  padding: 9px 13px;
+  border-radius: 999px;
+  padding: 10px 14px;
   background: var(--paper);
   color: var(--ink);
   font-size: 13px;
+  font-weight: 700;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
 }
 
+.option-row button:hover,
 .option-row button.active {
   border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.option-row button:hover .swatch,
+.option-row button.active .swatch {
+  border-color: rgba(255, 253, 248, 0.72);
 }
 
 .quantity-control {
@@ -668,12 +686,25 @@ img {
   align-items: center;
   margin: 28px 0;
   border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  overflow: hidden;
 }
 
 .quantity-control button {
   height: 38px;
   border: 0;
   background: transparent;
+  color: var(--ink);
+  font-weight: 700;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.quantity-control button:hover {
+  background: var(--ink);
+  color: var(--paper);
 }
 
 .quantity-control span {
@@ -683,6 +714,24 @@ img {
 
 .product-purchase-panel .button {
   width: 100%;
+  min-height: 52px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    opacity 160ms ease,
+    transform 160ms ease;
+}
+
+.product-purchase-panel .button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.product-purchase-panel .button:active:not(:disabled) {
+  transform: translateY(0);
 }
 
 .product-description {
@@ -796,10 +845,49 @@ img {
   font-size: 13px;
 }
 
+.checkout-line-details {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+}
+
+.checkout-line-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  color: var(--muted);
+}
+
+.checkout-line-color {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.checkout-line-color span {
+  width: 13px;
+  height: 13px;
+  flex: 0 0 13px;
+  border: 1px solid rgba(36, 35, 33, 0.18);
+  border-radius: 50%;
+}
+
 .checkout-line small {
   display: block;
   margin-top: 4px;
   color: var(--muted);
+}
+
+.checkout-line-price {
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.checkout-line-price span {
+  color: var(--muted);
+  font-size: 12px;
 }
 
 .checkout-summary > a {
@@ -1054,6 +1142,15 @@ img {
   width: min(1120px, 100%);
   margin: 0 auto;
   border-top: 1px solid #d9d4cd;
+}
+
+.community-board-message {
+  margin: 0;
+  border-bottom: 1px solid #d9d4cd;
+  color: var(--muted);
+  padding: 20px 10px;
+  font-size: 12px;
+  text-align: center;
 }
 
 .community-post {

@@ -5,6 +5,10 @@ import {
   CategoriesService,
   CategoryInput,
 } from '../categories/categories.service';
+import {
+  CommunityPostInput,
+  CommunityService,
+} from '../community/community.service';
 import type { PaginationQuery } from '../common/pagination';
 import {
   CreateOrderInput,
@@ -18,6 +22,7 @@ export class AdminService {
   constructor(
     private readonly bannersService: BannersService,
     private readonly categoriesService: CategoriesService,
+    private readonly communityService: CommunityService,
     private readonly ordersService: OrdersService,
     private readonly productsService: ProductsService,
   ) {}
@@ -67,6 +72,26 @@ export class AdminService {
 
   removeBanner(id: string) {
     return this.bannersService.remove(id);
+  }
+
+  listCommunityPosts(query: PaginationQuery) {
+    return this.communityService.findAll(query);
+  }
+
+  getCommunityPost(id: string) {
+    return this.communityService.findOne(id);
+  }
+
+  createCommunityPost(input: CommunityPostInput) {
+    return this.communityService.create(input);
+  }
+
+  updateCommunityPost(id: string, input: Partial<CommunityPostInput>) {
+    return this.communityService.update(id, input);
+  }
+
+  removeCommunityPost(id: string) {
+    return this.communityService.remove(id);
   }
 
   listProducts(query: PaginationQuery) {

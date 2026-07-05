@@ -20,6 +20,7 @@ export { adminRequest } from '@/shared/services/api-client'
 export const NO_CATEGORY_VALUE = '__none__'
 
 export type BannerPlacement = 'home' | 'category'
+export type CommunityPostType = 'news' | 'notice' | 'qa'
 export type OrderStatus =
   | 'pending'
   | 'contacted'
@@ -51,6 +52,17 @@ export type Banner = {
   category: Category | null
   isActive: boolean
   priority: number
+}
+
+export type CommunityPost = {
+  id: string
+  title: string
+  body: string
+  type: CommunityPostType
+  isActive: boolean
+  priority: number
+  createdAt: string
+  updatedAt: string
 }
 
 export type Product = {
@@ -119,6 +131,14 @@ export const bannerSchema = z.object({
   priority: z.number().int().min(0),
 })
 
+export const communitySchema = z.object({
+  title: z.string().min(2, 'Title must be at least 2 characters'),
+  body: z.string().min(2, 'Body must be at least 2 characters'),
+  type: z.enum(['news', 'notice', 'qa']),
+  isActive: z.boolean(),
+  priority: z.number().int().min(0),
+})
+
 export const productSchema = z.object({
   id: z.string().optional(),
   title: z.string().min(2, 'Title must be at least 2 characters'),
@@ -141,6 +161,7 @@ export const orderSchema = z.object({
 
 export type CategoryFormValues = z.infer<typeof categorySchema>
 export type BannerFormValues = z.infer<typeof bannerSchema>
+export type CommunityFormValues = z.infer<typeof communitySchema>
 export type ProductFormValues = z.infer<typeof productSchema>
 export type OrderFormValues = z.infer<typeof orderSchema>
 

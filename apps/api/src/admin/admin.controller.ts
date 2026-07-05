@@ -13,6 +13,7 @@ import {
 import { AdminAuthGuard } from '../auth/admin-auth.guard';
 import type { BannerInput } from '../banners/banners.service';
 import type { CategoryInput } from '../categories/categories.service';
+import type { CommunityPostInput } from '../community/community.service';
 import type { PaginationQuery } from '../common/pagination';
 import type {
   CreateOrderInput,
@@ -82,6 +83,34 @@ export class AdminController {
   @Delete('banners/:id')
   removeBanner(@Param('id') id: string) {
     return this.adminService.removeBanner(id);
+  }
+
+  @Get('community')
+  listCommunityPosts(@Query() query: PaginationQuery) {
+    return this.adminService.listCommunityPosts(query);
+  }
+
+  @Get('community/:id')
+  getCommunityPost(@Param('id') id: string) {
+    return this.adminService.getCommunityPost(id);
+  }
+
+  @Post('community')
+  createCommunityPost(@Body() body: CommunityPostInput) {
+    return this.adminService.createCommunityPost(body);
+  }
+
+  @Patch('community/:id')
+  updateCommunityPost(
+    @Param('id') id: string,
+    @Body() body: Partial<CommunityPostInput>,
+  ) {
+    return this.adminService.updateCommunityPost(id, body);
+  }
+
+  @Delete('community/:id')
+  removeCommunityPost(@Param('id') id: string) {
+    return this.adminService.removeCommunityPost(id);
   }
 
   @Get('products')
